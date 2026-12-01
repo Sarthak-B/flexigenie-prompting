@@ -883,6 +883,9 @@ const TPL = {
 
 /* niche -> template (+ optional headline/lead when the page wasn't made for that niche) */
 const NICHE_MAP = [
+  {k:["pet","pets","dog","dogs","cat","cats","puppy","vet","veterinary","pet grooming","pet shop"], t:"beauty", h1:"Happy pets. Gentle hands.", lead:"Calm, caring grooming and pampering for your dogs and cats, by people who love them."},
+  {k:["airline","airlines","flight","flights","air ticket","travel","tour","tours","holiday","trip","hotel","resort","homestay","booking system","ticket booking","bus booking","cab","taxi"], t:"realestate", h1:"Your next journey starts here.", lead:"Easy booking, honest prices and real people to help — from the first search to the moment you arrive."},
+  {k:["bakery","cake","cakes","cafe","café","coffee","dessert","desserts","ice cream","patisserie","sweets"], t:"restaurant", h1:"Freshly baked. Warmly served.", lead:"Small-batch bakes, good coffee and a corner you'll want to come back to."},
   {k:["yoga","pilates","zumba","dance studio","martial","boxing","crossfit","fat loss","weight loss","transformation program","fitness coach","personal trainer"], t:"gym", h1:"Stronger, calmer, more you.", lead:"Coached sessions, small batches and a plan built around your body and your goals."},
   {k:["gym","fitness","workout","bodybuilding","strength"], t:"gym"},
   {k:["dental","dentist","clinic","doctor","hospital","physio","dermatolog","pediatric","eye care","diagnostic","ayurved","homeopath","nutritionist","dietitian","therapist","therapy","psycholog","vet "], t:"finance", h1:"Care, with intention.", lead:"Experienced specialists, modern equipment and unhurried, honest care for your whole family.", pairs:[["Private wealth advisory","Trusted family care"],["SEBI-REGISTERED · FEE-ONLY · SINCE 2008 ·","TRUSTED CARE · MODERN EQUIPMENT · SINCE 2008 ·"],["Wealth","Care","whole"]]},
@@ -902,7 +905,7 @@ const NICHE_MAP = [
   {k:["streetwear","t-shirt","tshirt","tees","clothing","apparel","fashion","joggers","menswear","kids wear","kidswear","shoes","sneakers"], t:"streetwear"},
   {k:["keyboard","gaming","mouse","pc ","computer","laptop accessor","3d"], t:"keyboard3d"},
   {k:["headphone","earbud","speaker","audio","electronics","gadget","smartwatch","watch","phone","charger","camera","drone"], t:"headphones"},
-  {k:["perfume","fragrance","candle","organic","ghee","honey","tea brand","spices","pickle","handmade","home decor","skincare brand","d2c","store","shop","products","sell","brand"], t:"headphones", h1:"Made to be loved. Built to last.", lead:"Thoughtfully made, honestly priced and delivered to your door across India."}
+  {weak:true, k:["perfume","fragrance","candle","organic","ghee","honey","tea brand","spices","pickle","handmade","home decor","skincare brand","d2c","store","shop","products","sell","brand"], t:"headphones", h1:"Made to be loved. Built to last.", lead:"Thoughtfully made, honestly priced and delivered to your door across India."}
 ];
 
 /* =========================================================
@@ -932,14 +935,21 @@ function extractDetails(p){
   }
   return d;
 }
+function kwHit(t, w){
+  const e = w.trim().replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const re = w.trim().length>=6 ? new RegExp("(^|[^a-z])"+e) : new RegExp("(^|[^a-z])"+e+"(?![a-z])");
+  return re.test(t);
+}
 function pickTemplate(p){
   const t = " "+p.toLowerCase()+" ";
   let best=null, score=0;
-  NICHE_MAP.forEach((n,i)=>{ let s=0; n.k.forEach(w=>{ if(t.includes(w)) s += w.length>5?2:1; }); s -= i*0.001; if(s>score){score=s;best=n;} });
-  if(best) return best;
+  NICHE_MAP.forEach((n,i)=>{ if(n.weak) return; let s=0; n.k.forEach(w=>{ if(kwHit(t,w)) s += w.length>5?2:1; }); s -= i*0.001; if(s>score){score=s;best=n;} });
+  if(best) return {...best, score};
+  const weak = NICHE_MAP.find(n=>n.weak);
+  if(weak && weak.k.some(w=>kwHit(t,w))) return {...weak, score:0};
   const productish = /\b(sell|product|store|shop|buy|order|brand|launch)\b/i.test(p);
-  return productish ? {t:"headphones", h1:"Made to be loved. Built to last.", lead:"Thoughtfully made, honestly priced and delivered to your door across India."}
-                    : {t:"agency", h1:"Done properly. Done for you.", lead:"A small, senior team that listens first, works fast and stays with you until it's done right."};
+  return productish ? {t:"headphones", score:0, h1:"Made to be loved. Built to last.", lead:"Thoughtfully made, honestly priced and delivered to your door across India."}
+                    : {t:"agency", score:0, h1:"Done properly. Done for you.", lead:"A small, senior team that listens first, works fast and stays with you until it's done right."};
 }
 function inCity(d){ return d.city ? " in "+d.city : ""; }
 function composeLead(d, base){
@@ -965,7 +975,7 @@ function planSite(prompt, prev){
   let base = prev ? {...prev} : null;
   if(!base){
     const n = pickTemplate(prompt);
-    base = { template:n.t, h1:n.h1||"", leadBase:n.lead||"", services:null, kind:n.kind||TPL[n.t].kind, extraPairs:n.pairs||[] };
+    base = { template:n.t, h1:n.h1||"", leadBase:n.lead||"", services:null, kind:n.kind||TPL[n.t].kind, extraPairs:n.pairs||[], kw: n.score>0, native: n.score>0 && !n.h1 };
   }
   const T = TPL[base.template];
   const d = Object.assign({}, base);
@@ -1081,7 +1091,13 @@ function personaliserScript(cfg){
   }
   function texts(){ if(C.texts) Object.keys(C.texts).forEach(function(i){ var el=document.querySelector('[data-fg="'+i+'"]'); if(el && !el.dataset.fgDone && el.tagName!=='IMG'){ el.dataset.fgDone=1; setKeep(el,C.texts[i]); } });
     if(C.imgs) window.__ffgImgs(C.imgs); }
-  window.__ffgImgs=function(m){ Object.keys(m).forEach(function(i){ var img=document.querySelector('img[data-fg="'+i+'"]'); if(!img||img.dataset.fgImg===m[i]) return; img.dataset.fgImg=m[i]; var pre=new Image(); pre.onload=function(){ var pic=img.closest('picture'); if(pic) [].slice.call(pic.querySelectorAll('source')).forEach(function(x){x.remove();}); img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src=m[i]; img.style.objectFit=img.style.objectFit||'cover'; }; pre.src=m[i]; }); };
+  function art(img){ var c=C.color||'#555555', w=+img.getAttribute('data-fgw')||1280, h=+img.getAttribute('data-fgh')||900, i=+img.getAttribute('data-fg')||0;
+    var svg="<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 "+w+" "+h+"' preserveAspectRatio='xMidYMid slice'><defs><linearGradient id='g' x1='0' y1='0' x2='1' y2='1'><stop offset='0' stop-color='"+c+"'/><stop offset='1' stop-color='#111'/></linearGradient></defs><rect width='100%' height='100%' fill='url(#g)'/><circle cx='"+(w*(0.2+0.15*(i%4)))+"' cy='"+(h*0.3)+"' r='"+(h*0.45)+"' fill='#fff' opacity='.08'/><circle cx='"+(w*0.85)+"' cy='"+(h*0.9)+"' r='"+(h*0.35)+"' fill='#fff' opacity='.06'/></svg>";
+    var pic=img.closest('picture'); if(pic) [].slice.call(pic.querySelectorAll('source')).forEach(function(x){x.remove();});
+    img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); img.classList.add('fgok'); }
+  window.__ffgFill=function(){ [].slice.call(document.querySelectorAll('img[data-fg]')).forEach(function(img){ if(!img.dataset.fgImg) art(img); else img.classList.add('fgok'); }); };
+  if(C.hideImgs){ var st=document.createElement('style'); st.textContent='img[data-fg]{opacity:0;transition:opacity .45s}img[data-fg].fgok{opacity:1}'; (document.head||document.documentElement).appendChild(st); setTimeout(function(){window.__ffgFill();},C.imgs?10:12000); }
+  window.__ffgImgs=function(m){ Object.keys(m).forEach(function(i){ var img=document.querySelector('img[data-fg="'+i+'"]'); if(!img||img.dataset.fgImg===m[i]) return; img.dataset.fgImg=m[i]; var pre=new Image(); pre.onload=function(){ var pic=img.closest('picture'); if(pic) [].slice.call(pic.querySelectorAll('source')).forEach(function(x){x.remove();}); img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src=m[i]; img.style.objectFit=img.style.objectFit||'cover'; img.classList.add('fgok'); }; pre.onerror=function(){ if(C.hideImgs) art(img); }; pre.src=m[i]; }); };
   function run(){ texts(); wholeEls(document.body); walk(document.body); document.title=fix(document.title); heroes(); links(); }
   document.addEventListener('DOMContentLoaded',run); window.addEventListener('load',run); run();
   var mo=new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==='characterData') walk(m.target); else m.addedNodes.forEach(function(n){ wholeEls(n); walk(n); }); }); heroes(); });
@@ -1164,7 +1180,7 @@ function landingHTML(raw, d){
   const P = prepTemplate(d.template, raw);
   const extra = [d.years?d.years+"+ years of experience.":"", d.hours?"Open "+d.hours+".":"", d.offer?d.offer+".":""].filter(Boolean).join(" ");
   const hasTexts = d.texts && Object.keys(d.texts).length > 3;
-  const cfg = { pairs: buildPairs(d), h1: hasTexts?"":(d.h1||""), lead: hasTexts?"":(d.lead||""), leadAppend: (hasTexts||d.lead)?"":extra, phone: d.phone||"", email: d.email||"", texts: hasTexts ? d.texts : null, imgs: d.imgs||null };
+  const cfg = { pairs: buildPairs(d), h1: hasTexts?"":(d.h1||""), lead: hasTexts?"":(d.lead||""), leadAppend: (hasTexts||d.lead)?"":extra, phone: d.phone||"", email: d.email||"", texts: hasTexts ? d.texts : null, imgs: d.imgs||null, hideImgs: hasTexts && !d.native, color: d.color||"" };
   const baseTag = `<base href="${CONFIG.TEMPLATE_BASE}">`;
   let html = P.html;
   const A = ACCENT[d.template]||{};
@@ -1336,7 +1352,8 @@ function mergeAI(d, a, said){
   const saidNums = String(said||"").replace(/,/g,"").match(/\d+/g) || [];
   const realPrice = p => { const n=String(p||"").replace(/,/g,"").match(/\d+/); return !n || saidNums.includes(n[0]) || (d.items||[]).some(it=>String(it[1]).replace(/,/g,"").includes(n[0])); };
   const str = (v,max)=> typeof v==="string" && v.trim() ? v.trim().slice(0,max) : "";
-  if(a.template && TPL[a.template] && a.template!==d.template){
+  if(a.template && TPL[a.template] && a.template!==d.template && !d.kw){
+    out.native = false;
     out.template = a.template;
     out.kind = a.kind==="event" ? "event" : TPL[a.template].kind;
     out.extraPairs = out.kind==="event" && a.template==="ebook" ? EVENT_PAIRS : [];
@@ -1384,7 +1401,7 @@ async function aiRewrite(d, raw, instruction){
 }
 
 async function aiImages(d){
-  if(!CONFIG.API_URL || !CONFIG.PHOTOS || !d.texts) return null;
+  if(!CONFIG.API_URL || !CONFIG.PHOTOS || !d.texts || d.native) return null;
   const P = PREP[d.template]; if(!P) return null;
   const queries = P.slots.filter(x=>x[1]==="img" && d.texts[x[0]]).map(x=>{ const raw = P.html; return [x[0], d.texts[x[0]], "wide"]; });
   if(!queries.length) return null;
@@ -1511,21 +1528,30 @@ async function startBuild(prompt, title){
   const s4=addStep(box,"Building your pages","Landing page → Checkout → Thank you");
   S.current=d; await loadSite(d,0); await waitFrame(5000); $("#skel").classList.add("gone");
   doneStep(s4,["Landing","Checkout","Thank you"]);
-  if(d.texts){ aiImages(d).then(im=>{ if(!im || S.current!==d) return; d.imgs=im; try{ const w=$("#site").contentWindow; if(S.page===0 && w && w.__ffgImgs) w.__ffgImgs(im); }catch(e){} const rec=S.sites.find(s=>s.id===d._id); if(rec){ rec.data=d; save(); } }); }
+  if(d.texts && !d.native){ aiImages(d).then(im=>{ if(S.current!==d) return; if(im) d.imgs=im; try{ const w=$("#site").contentWindow; if(S.page===0 && w){ if(im && w.__ffgImgs) w.__ffgImgs(im); if(w.__ffgFill) w.__ffgFill(); } }catch(e){} const rec=S.sites.find(s=>s.id===d._id); if(rec){ rec.data=d; save(); } }); }
   const s5=addStep(box,"Connecting your funnel","Buttons → checkout → thank-you page"); await sleep(800); doneStep(s5,["Connected"]);
   S.builds++;
   const rec={id:Date.now(), prompt, title:title||d.businessName, data:d};
   S.sites.unshift(rec); S.sites=S.sites.slice(0,12); S.current._id=rec.id; save();
   renderChats(); renderCredits(); setBusy(false); quickChips();
 }
+function looksLikeNewBuild(text){
+  const t=text.toLowerCase();
+  const verb=/^(please\s+)?(make|build|create|design|generate|give me|i want|i need|can you make|now make|new)\b|^(i run|i have|i own|my business|we are|we're)\b/.test(t);
+  const thing=/\b(website|site|page|landing|funnel|store|shop|system|app|portal|platform|business|brand)\b/.test(t);
+  const n=pickTemplate(text);
+  return verb && (thing || n.score>0) && !/\b(headline|colou?r|offer|price|whatsapp|phone|button|section|font|text|image|photo)\b/.test(t);
+}
 async function applyEdit(text){
   text=(text||"").trim(); if(!text||!S.current||S.busy) return;
+  if(looksLikeNewBuild(text)){ $("#editIn").value=""; return startBuild(text); }
   $("#editIn").value=""; userMsg(text);
   if(/checkout/i.test(text) && text.length<30){ await loadSite(S.current,1); botMsg("Here's your checkout page — it's connected to every buy/book button on your landing page."); return; }
   setBusy(true);
   const box=stepsBox(); const st=addStep(box,"Updating your pages", text.length>44?text.slice(0,44)+"…":text);
   let d = planSite(text, S.current); let changed=false;
   const ai = await aiPlan(text, S.current).then(a=>a, ()=>null);
+  if(ai && ai.intent==="new"){ doneStep(st,["New website"]); setBusy(false); return startBuild(text); }
   if(ai){
     const prevT = d.template;
     d = mergeAI(d, ai, text); changed = true;

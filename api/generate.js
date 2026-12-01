@@ -16,7 +16,7 @@ const TEMPLATES = {
   realestate: "real estate, builders, interior designers, architects, hotels, resorts, homestays, travel, airlines, tours, wedding venues (service: booking)",
   finance: "CA firms, tax, insurance, wealth/finance advisers, lawyers, consultants, clinics/doctors (service)",
   agency: "marketing agencies, IT/software, SaaS apps, startups, logistics, event companies, any B2B or tech service (service)",
-  ebook: "books, ebooks, courses, coaching, webinars, masterclasses, info products (product or event)",
+  ebook: "books, ebooks, online courses, exam prep (UPSC/NEET/JEE), coaching, webinars, masterclasses, info products (product or event)",
   portfolio: "freelancers, designers, developers, photographers, video editors, creators (service)",
   fashion: "sarees, ethnic wear, women's fashion, jewellery, boutiques (product)",
   streetwear: "streetwear, t-shirts, menswear, clothing brands, shoes (product)",
@@ -33,6 +33,7 @@ ${Object.entries(TEMPLATES).map(([k, v]) => `- ${k}: ${v}`).join("\n")}
 
 Return:
 {
+ "intent": "new" or "edit",   // only matters when a current site is given: "new" if the request describes a DIFFERENT business/website, "edit" if it changes the current one
  "template": "key from the list",
  "kind": "service" | "product" | "event",   // event = webinar/masterclass/course seat registration
  "businessName": "the name they gave; if none, invent a short, catchy, realistic brand name (never 'Your Brand')",
