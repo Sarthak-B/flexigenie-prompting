@@ -95,23 +95,25 @@ async function geminiCall(system, user, maxTokens) {
   let last;
   for (const model of GEMINI_MODELS) {
     if (deadGemini.has(model)) continue;
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        systemInstruction: { parts: [{ text: system }] },
-        contents: [{ role: "user", parts: [{ text: user }] }],
-        generationConfig: { temperature: 0.6, maxOutputTokens: maxTokens + 1500, responseMimeType: "application/json", thinkingConfig: { thinkingBudget: 0 } }
-      }) });
-    if (r.ok) {
-      const j = await r.json();
-      const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
-      return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim() || "{}");
+    for (const variant of [0, 1, 2]) {
+      const gen = { temperature: 0.6, maxOutputTokens: maxTokens + 1500 };
+      if (variant < 2) gen.responseMimeType = "application/json";
+      if (variant === 0) gen.thinkingConfig = { thinkingBudget: 0 };
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+        body: JSON.stringify({ systemInstruction: { parts: [{ text: system }] }, contents: [{ role: "user", parts: [{ text: user }] }], generationConfig: gen }) });
+      if (r.ok) {
+        const j = await r.json();
+        const txt = (j.candidates?.[0]?.content?.parts || []).filter(p => !p.thought).map(p => p.text || "").join("");
+        const m = txt.match(/\{[\s\S]*\}/);
+        return JSON.parse(m ? m[0] : "{}");
+      }
+      const body = (await r.text()).replace(/\s+/g, " ").slice(0, 220);
+      last = Object.assign(new Error("gemini " + model + " " + r.status + " " + body), { status: r.status });
+      if (r.status === 400) continue;      // try the request without the optional settings
+      break;
     }
-    const body = (await r.text()).slice(0, 160);
-    last = Object.assign(new Error("gemini " + model + " " + r.status + " " + body), { status: r.status });
-    if (r.status === 404 || (r.status === 400 && /thinking/i.test(body))) { if (r.status === 404) deadGemini.add(model); continue; }
-    if (r.status === 429 || r.status >= 500) continue; // busy: try the next (lighter) Gemini model
-    break;
+    if (last && last.status === 404) deadGemini.add(model);
   }
   throw last || new Error("gemini unavailable");
 }
