@@ -108,6 +108,18 @@ module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.method === "GET" && req.query && req.query.health) {
+    const out = {};
+    for (const model of [process.env.GROQ_MODEL || "openai/gpt-oss-20b", process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-120b", "llama-3.1-8b-instant", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"]) {
+      try {
+        const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
+          body: JSON.stringify({ model, max_completion_tokens: 5, messages: [{ role: "user", content: "hi" }] }) });
+        const h = k => r.headers.get(k);
+        out[model] = { status: r.status, rpm: h("x-ratelimit-limit-requests"), rpd_left: h("x-ratelimit-remaining-requests"), tpm: h("x-ratelimit-limit-tokens"), tpm_left: h("x-ratelimit-remaining-tokens") };
+      } catch (e) { out[model] = { error: String(e) }; }
+    }
+    return res.status(200).json(out);
+  }
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   if (!allowed(origin)) return res.status(403).json({ error: "origin not allowed" });
   if (!process.env.GROQ_API_KEY) return res.status(500).json({ error: "GROQ_API_KEY not set" });
