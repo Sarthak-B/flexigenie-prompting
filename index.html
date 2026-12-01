@@ -347,6 +347,7 @@ const CONFIG = {
   TEMPLATE_BASE: "",                    // where the template pages live. Empty = the "templates/" folder next to this page (GitHub Pages)
   API_URL: "https://flexigenie-prompting.vercel.app/api/generate",   // Groq backend (Vercel). Empty = built-in builder only
   API_TIMEOUT_MS: 7000,                 // if Groq is slower than this, the built-in builder takes over
+  REWRITE_TIMEOUT_MS: 14000,            // time allowed for Groq to rewrite the page text
   DEMO_BUILDS: 5,
   DOMAIN: "flexifunnels.site",
   CTA_TEXT: "Register for the 1 Lakh Business Webinar →",
@@ -925,7 +926,7 @@ function extractDetails(p){
   m = p.match(/\b(?:offering|offers?|providing|provides?|with|selling|sells?|we do|we sell|services?\s*(?:are|:|include)?|specialis(?:e|ing|ed) in|specializ(?:e|ing|ed) in|deal(?:s|ing)? in|for)\s+([^.;!?\n]{4,140})/i);
   if(m){
     let s = m[1].replace(/["“][^"”]*["”]|(?:^|\s)'[^']*'/g," ").replace(/\bbrand name\b|\bonline\b/gi," ").replace(/\s*(?:for|at|@|starting|from)?\s*(?:₹|rs\.?|inr)\s?[\d,]+.*$/i,"").replace(/\b(?:in|at|from|based in)\s+[A-Z][a-zA-Z]+.*$/,"").replace(/\b(called|named)\b.*$/i,"").replace(/,?\s*(my|our)\s+(number|phone|whatsapp|email).*$/i,"").trim();
-    const list = s.split(/\s*,\s*|\s+and\s+|\s*&\s*|\s*\+\s*/).map(x=>x.replace(/^(a|an|the)\s+/i,"").trim()).filter(x=>x.length>2 && x.length<40 && !/\d{6,}|@|₹|%|^\d+$|years?|experience|^(people|everyone|all|them|you)$/i.test(x));
+    const list = s.split(/\s*,\s*|\s+and\s+|\s*&\s*|\s*\+\s*/).map(x=>x.replace(/^(a|an|the)\s+/i,"").trim()).filter(x=>x.length>2 && x.length<40 && !/\d{6,}|@|₹|%|^\d+$|years?|experience|page|website|site|funnel|checkout|everything|interact|system|dashboard|^(people|everyone|all|them|you)$/i.test(x));
     if(list.length && !/^(my|our|your|a|an|the|people|everyone|all)\b/i.test(s.trim())) d.services = list.slice(0,4).map(cap);
   }
   return d;
@@ -1061,7 +1062,18 @@ function personaliserScript(cfg){
     if(C.phone){ [].slice.call(document.querySelectorAll('a[href*="wa.me"],a[href*="whatsapp.com/send"]')).forEach(function(a){a.href='https://wa.me/'+C.phone.replace(/^\\+?/,'').replace(/^(?!91)(\\d{10})$/,'91$1');}); [].slice.call(document.querySelectorAll('a[href^="tel:"]')).forEach(function(a){a.href='tel:'+C.phone;}); }
     if(C.email){ [].slice.call(document.querySelectorAll('a[href^="mailto:"]')).forEach(function(a){a.href='mailto:'+C.email; if(/@/.test(a.textContent)) a.textContent=C.email;}); }
   }
-  function run(){ wholeEls(document.body); walk(document.body); document.title=fix(document.title); heroes(); links(); }
+  function setKeep(el,text){
+    var tw=document.createTreeWalker(el,NodeFilter.SHOW_TEXT,{acceptNode:function(n){var p=n.parentNode;while(p&&p!==el){if(/^(svg|SCRIPT|STYLE)$/i.test(p.nodeName))return 2;p=p.parentNode;}return n.nodeValue.trim()?1:2;}});
+    var nodes=[],x; while((x=tw.nextNode())) nodes.push(x);
+    if(!nodes.length){ el.appendChild(document.createTextNode(text)); return; }
+    if(nodes.length===1){ nodes[0].nodeValue=text; return; }
+    var last=nodes[nodes.length-1], lp=last.parentNode, styled=lp!==el && /^(EM|I|SPAN|STRONG|B|MARK|U)$/.test(lp.nodeName);
+    var w=text.split(' ');
+    if(styled && w.length>2){ var k=Math.max(1,Math.min(3,Math.round(w.length*last.nodeValue.trim().length/Math.max(1,el.textContent.trim().length)))); last.nodeValue=w.slice(-k).join(' '); nodes[0].nodeValue=w.slice(0,-k).join(' ')+' '; nodes.slice(1,-1).forEach(function(n){n.nodeValue='';}); }
+    else { nodes[0].nodeValue=text; nodes.slice(1).forEach(function(n){n.nodeValue='';}); }
+  }
+  function texts(){ if(!C.texts) return; Object.keys(C.texts).forEach(function(i){ var el=document.querySelector('[data-fg="'+i+'"]'); if(el && !el.dataset.fgDone){ setKeep(el,C.texts[i]); el.dataset.fgDone=1; } }); }
+  function run(){ texts(); wholeEls(document.body); walk(document.body); document.title=fix(document.title); heroes(); links(); }
   document.addEventListener('DOMContentLoaded',run); window.addEventListener('load',run); run();
   var mo=new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==='characterData') walk(m.target); else m.addedNodes.forEach(function(n){ wholeEls(n); walk(n); }); }); heroes(); });
   function obs(){ if(document.body) mo.observe(document.body,{childList:true,subtree:true,characterData:true}); else setTimeout(obs,30); } obs();
@@ -1084,13 +1096,66 @@ async function fetchTemplate(id){
   fetchTemplate.cache[id] = html;
   return html;
 }
+const ACCENT = {
+  gym:{kind:"dark",vars:["--accent","--accent-d"]},
+  beauty:{kind:"light",hex:["#d6e4b1","#d5e2b2"]},
+  restaurant:{kind:"light",vars:["--orange"]},
+  realestate:{kind:"light",vars:["--brass-2","--brass"]},
+  finance:{kind:"dark",vars:["--peacock","--peacock-dark"]},
+  agency:{kind:"light",vars:["--signal","--signal-deep"]},
+  ebook:{kind:"dark",vars:["--shu","--shu-dark","--ff-accent"]},
+  portfolio:{kind:"dark",vars:["--red","--red-b","--red-d"]},
+  fashion:{kind:"light",vars:["--gold"]},
+  streetwear:{kind:"dark",vars:["--accent"]},
+  hoodie3d:{kind:"light",vars:["--orange"]},
+  headphones:{kind:"light",vars:["--accent","--accent2"]},
+  keyboard3d:{kind:"dark",vars:[]}
+};
+function lum(hex){ const h=hex.replace("#",""); const c=[0,2,4].map(i=>parseInt(h.substr(i,2),16)/255).map(v=>v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)); return .2126*c[0]+.7152*c[1]+.0722*c[2]; }
+function shade(hex,f){ const h=hex.replace("#",""); return "#"+[0,2,4].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(h.substr(i,2),16)*f)))).map(v=>v.toString(16).padStart(2,"0")).join(""); }
+function colourOK(tpl, hex){ if(!/^#[0-9a-f]{6}$/i.test(hex||"")) return false; const L=lum(hex), k=(ACCENT[tpl]||{}).kind; return k==="light" ? L>0.35 : L<0.3; }
+
+/* find the text slots of a template (same result every time for the same file) */
+const PREP = {};
+function prepTemplate(id, raw){
+  if(PREP[id]) return PREP[id];
+  const doc = new DOMParser().parseFromString(raw, "text/html");
+  const INLINE = /^(EM|I|B|STRONG|SPAN|SMALL|BR|SUP|SUB|MARK|U|A|svg|SVG|IMG|ABBR|TIME|S)$/;
+  const W = {H1:100,H2:85,H3:70,H4:60,BUTTON:55,A:50,P:45,LI:35,BLOCKQUOTE:45,FIGCAPTION:30,LABEL:25,SPAN:20,DIV:20,SMALL:15,STRONG:20};
+  const cands = [];
+  doc.body && doc.body.querySelectorAll("h1,h2,h3,h4,p,li,a,button,blockquote,figcaption,label,span,div,small,strong,dt,dd,td").forEach(el=>{
+    if(el.closest("script,style,noscript,svg,template,select,option")) return;
+    if([...el.children].some(c=>!INLINE.test(c.nodeName))) return;
+    const t = (el.textContent||"").replace(/\s+/g," ").trim();
+    if(t.length<2 || t.length>260 || !/[A-Za-z]{2}/.test(t)) return;
+    if(/^[\d₹$€£.,%+×x\s:–\-\/·★()]+$/.test(t)) return;
+    let p = el.parentElement, nested=false;
+    while(p && p!==doc.body){ if(p.__fg) { nested=true; break; } p=p.parentElement; }
+    if(nested) return;
+    el.__fg = true;
+    cands.push({el, t, w:(W[el.nodeName]||20) + (el.closest("header,.hero,[class*=hero]")?15:0)});
+  });
+  const keep = cands.map((c,i)=>({...c,i})).sort((a,b)=>b.w-a.w).slice(0,70).sort((a,b)=>a.i-b.i);
+  const slots = keep.map((c,n)=>{ c.el.setAttribute("data-fg", n); return [n, c.el.nodeName.toLowerCase(), c.t.slice(0,180)]; });
+  const html = "<!DOCTYPE html>" + doc.documentElement.outerHTML;
+  return (PREP[id] = { html, slots });
+}
+
 function landingHTML(raw, d){
+  const P = prepTemplate(d.template, raw);
   const extra = [d.years?d.years+"+ years of experience.":"", d.hours?"Open "+d.hours+".":"", d.offer?d.offer+".":""].filter(Boolean).join(" ");
-  const cfg = { pairs: buildPairs(d), h1: d.h1||"", lead: d.lead||"", leadAppend: d.lead?"":extra, phone: d.phone||"", email: d.email||"" };
+  const hasTexts = d.texts && Object.keys(d.texts).length > 3;
+  const cfg = { pairs: buildPairs(d), h1: hasTexts?"":(d.h1||""), lead: hasTexts?"":(d.lead||""), leadAppend: (hasTexts||d.lead)?"":extra, phone: d.phone||"", email: d.email||"", texts: hasTexts ? d.texts : null };
   const baseTag = `<base href="${CONFIG.TEMPLATE_BASE}">`;
-  let html = raw.replace(/<head([^>]*)>/i, m => m + baseTag);
-  if(html===raw) html = baseTag + html;
-  const s = personaliserScript(cfg);
+  let html = P.html;
+  const A = ACCENT[d.template]||{};
+  let css = "";
+  if(d.color && colourOK(d.template, d.color)){
+    (A.hex||[]).forEach(h=>{ html = html.split(h).join(d.color).split(h.toUpperCase()).join(d.color); });
+    if(A.vars && A.vars.length) css = `<style>html:root,html body{${A.vars.map((v,i)=>`${v}:${i===0?d.color:shade(d.color, A.kind==="light"?0.82:0.72)} !important`).join(";")}}</style>`;
+  }
+  html = html.replace(/<head([^>]*)>/i, m => m + baseTag);
+  const s = css + personaliserScript(cfg);
   html = /<\/body>/i.test(html) ? html.replace(/<\/body>(?![\s\S]*<\/body>)/i, s + "</body>") : html + s;
   return html;
 }
@@ -1138,7 +1203,8 @@ function funnelCSS(th){
   @media(max-width:760px){ .grid,.steps{grid-template-columns:1fr} h1{font-size:30px} .wrap{padding:28px 16px 40px} .top{padding:14px 16px} }`;
 }
 function funnelDoc(d, body){
-  const T=TPL[d.template], th=T.theme;
+  const T=TPL[d.template]; let th=T.theme;
+  if(d.color && colourOK(d.template, d.color)) th = {...th, accent:d.color, accentInk: lum(d.color)>0.35 ? "#111111" : "#FFFFFF"};
   return `<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(d.businessName)}</title>
   <link href="https://fonts.googleapis.com/css2?${th.fonts}&display=swap" rel="stylesheet"><style>${funnelCSS(th)}</style></head><body>
   <div class="top"><div class="brand">${esc(d.businessName)}</div><div class="secure">🔒 Secure ${(d.kind||T.kind)==="product"?"checkout":d.kind==="event"?"registration":"booking"}</div></div>${body}
@@ -1261,7 +1327,9 @@ function mergeAI(d, a, said){
   const ph = str(a.phone,20).replace(/[^\d+]/g,""); if(ph.length>=10) out.phone=ph;
   const pr = str(a.price,20); if(pr && /\d/.test(pr) && realPrice(pr)) out.price = /₹/.test(pr) ? pr : "₹"+pr.replace(/[^\d,]/g,"");
   const yr = String(a.years||"").match(/\d{1,2}/); if(yr) out.years=yr[0];
-  if(Array.isArray(a.services)){ const s=a.services.map(x=>str(x,40)).filter(Boolean).slice(0,4); if(s.length) out.services=s; }
+  if(Array.isArray(a.services)){ const s=a.services.map(x=>str(x,40)).filter(Boolean).slice(0,4); out.services = s.length ? s : null; }
+  if(!str(a.businessName,48) && /^(Your Brand|.* (Store|Studio))$/.test(out.businessName||"")) out.businessName = out.businessName || "Your Brand";
+  const col = str(a.color,7); if(/^#[0-9a-f]{6}$/i.test(col)) out.color = col;
   const T = TPL[out.template];
   if(Array.isArray(a.items) && a.items.length){
     const fb = out.kind==="event" ? "Free" : (T.kind==="service" ? "Price on visit" : T.items[0][1]);
@@ -1277,6 +1345,24 @@ function mergeAI(d, a, said){
 /* warm the template cache while the visitor is still typing */
 let _warmT=null;
 function warmTemplate(text){ clearTimeout(_warmT); _warmT=setTimeout(()=>{ if((text||"").trim().length>8){ try{ fetchTemplate(pickTemplate(text).t).catch(()=>{}); }catch(e){} } },500); }
+
+async function aiRewrite(d, raw, instruction){
+  if(!CONFIG.API_URL) throw new Error("no api");
+  const P = prepTemplate(d.template, raw);
+  if(P.slots.length < 4) throw new Error("no slots");
+  const slots = P.slots.map(([i,tag,t])=>[i,tag,(d.texts&&d.texts[i])||t]);
+  const ctrl = new AbortController(); const tm = setTimeout(()=>ctrl.abort(), CONFIG.REWRITE_TIMEOUT_MS||12000);
+  try{
+    const business = (({businessName,city,person,phone,email,price,offer,hours,years,services,kind})=>({businessName,city,person,phone,email,price,offer,hours,years,services,kind}))(d);
+    const r = await fetch(CONFIG.API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
+      body: JSON.stringify({ mode:"rewrite", prompt: d.prompt||"", business, instruction: instruction||"", template: d.template, accent: (ACCENT[d.template]||{}).kind||"dark", color: d.color||"", slots }) });
+    if(!r.ok) throw new Error("api "+r.status);
+    const j = await r.json();
+    const out = {};
+    if(j && j.texts) Object.keys(j.texts).forEach(k=>{ const v=j.texts[k]; if(typeof v==="string" && v.trim() && P.slots[+k]) out[k]=v.trim().slice(0,320); });
+    return { texts: out, color: j && j.color };
+  } finally { clearTimeout(tm); }
+}
 
 
 /* =========================================================
@@ -1374,18 +1460,24 @@ async function startBuild(prompt, title){
   fetchTemplate(d.template).catch(()=>{});
   const aiP = aiPlan(prompt).then(a=>a, ()=>null);
   const s1=addStep(box,"Understanding your business","Reading your request…");
-  const ai = (await Promise.all([aiP, sleep(1200)]))[0];
-  if(ai){ d = mergeAI(d, ai, prompt); d.lead = d.lead || ""; }
+  const ai = (await Promise.all([aiP, sleep(900)]))[0];
+  if(ai){ d = mergeAI(d, ai, prompt); }
+  d.prompt = prompt;
   const T = TPL[d.template];
   const tplP = fetchTemplate(d.template).catch(e=>e);
-  const tags=[d.businessName].concat(d.city?[d.city]:[],d.person?[d.person]:[],d.services?d.services.slice(0,2):[],d.price?[d.price]:[],d.phone?["WhatsApp ✓"]:[]);
+  const tags=[d.businessName].concat(d.city?[d.city]:[],d.person?[d.person]:[],d.services?d.services.slice(0,3):[],d.price?[d.price]:[],d.phone?["WhatsApp ✓"]:[]);
   doneStep(s1,tags);
-  const s2=addStep(box,"Choosing a design from the FlexiFunnels library",`Best match: ${T.label}`); await sleep(900); doneStep(s2,[T.label+" template"]);
-  const s3=addStep(box,"Personalising your page",d.h1?"New headline, your copy and details":"Your name, location and details"); await sleep(900);
-  doneStep(s3,(d.h1?["“"+(d.h1.length>34?d.h1.slice(0,34)+"…":d.h1)+"”"]:[]).concat(["Brand: "+d.businessName]));
-  const s4=addStep(box,"Building your pages","Landing page → Checkout → Thank you");
+  const s2=addStep(box,"Choosing a design from the FlexiFunnels library",`Best match: ${T.label}`);
   const tr = await tplP;
-  if(tr instanceof Error){ doneStep(s4,["Offline"]); botMsg("I couldn't load the design library right now. Please check your connection and try again."); setBusy(false); return; }
+  if(tr instanceof Error){ doneStep(s2,["Offline"]); botMsg("I couldn't load the design library right now. Please check your connection and try again."); setBusy(false); return; }
+  await sleep(500); doneStep(s2,[T.label+" template"]);
+  const s3=addStep(box, ai ? "Rewriting every section for your business" : "Personalising your page", ai ? "Headlines, sections, buttons, colours" : "Your name, location and details");
+  if(ai){
+    try{ const rw = await aiRewrite(d, tr); if(Object.keys(rw.texts).length>3){ d.texts = rw.texts; if(rw.color && colourOK(d.template, rw.color)) d.color = rw.color; } }catch(e){}
+  } else await sleep(900);
+  const nT = d.texts ? Object.keys(d.texts).length : 0;
+  doneStep(s3, nT ? [nT+" sections rewritten"].concat(d.color?["Brand colour "+d.color]:[]) : (d.h1?["“"+(d.h1.length>34?d.h1.slice(0,34)+"…":d.h1)+"”"]:[]).concat(["Brand: "+d.businessName]));
+  const s4=addStep(box,"Building your pages","Landing page → Checkout → Thank you");
   S.current=d; await loadSite(d,0); await waitFrame(5000); $("#skel").classList.add("gone");
   doneStep(s4,["Landing","Checkout","Thank you"]);
   const s5=addStep(box,"Connecting your funnel","Buttons → checkout → thank-you page"); await sleep(800); doneStep(s5,["Connected"]);
@@ -1402,7 +1494,12 @@ async function applyEdit(text){
   const box=stepsBox(); const st=addStep(box,"Updating your pages", text.length>44?text.slice(0,44)+"…":text);
   let d = planSite(text, S.current); let changed=false;
   const ai = await aiPlan(text, S.current).then(a=>a, ()=>null);
-  if(ai){ d = mergeAI(d, ai, text); changed = true; }
+  if(ai){
+    const prevT = d.template;
+    d = mergeAI(d, ai, text); changed = true;
+    if(d.template!==prevT){ d.texts=null; d.color=null; }
+    try{ const raw = await fetchTemplate(d.template); const rw = await aiRewrite(d, raw, text); if(Object.keys(rw.texts).length>3){ d.texts = Object.assign({}, d.texts||{}, rw.texts); if(rw.color && colourOK(d.template, rw.color)) d.color = rw.color; } }catch(e){}
+  }
   const nm = text.match(/(?:rename(?: it)?|change (?:the )?(?:business |brand )?name|name)\s*(?:to|as|:)\s*["“']?([^"”']{2,40})["”']?\s*$/i); if(nm){ d.businessName=nm[1].trim(); changed=true; }
   const hl = text.match(/headline\s*(?:to|as|:)\s*["“']?([^"”']{4,90})["”']?\s*$/i);
   if(hl){ d.h1=hl[1].trim(); changed=true; }
