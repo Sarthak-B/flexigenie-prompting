@@ -259,7 +259,7 @@ module.exports = async (req, res) => {
         slots
       });
       const out = await callAI(REWRITE.replace("ACCENT_RULE", accentRule), user, 2600);
-      res.setHeader("X-AI-Provider", LAST.provider);
+      res.setHeader("X-AI-Provider", (LAST.provider + (LAST.error ? " (after: " + LAST.error.slice(0, 80) + ")" : "")).replace(/[^\x20-\x7e]/g, " "));
       return res.status(200).json({ texts: out.texts || {}, color: out.color || "" });
     }
 
@@ -269,7 +269,7 @@ module.exports = async (req, res) => {
     const user = current ? `Current site JSON:\n${current}\n\nChange request: ${prompt}` : `Business description: ${prompt}`;
     const site = await callAI(SYSTEM, user, 900);
     if (!TEMPLATES[site.template]) delete site.template;
-    res.setHeader("X-AI-Provider", LAST.provider + (LAST.error ? " (after: " + LAST.error.slice(0, 80) + ")" : ""));
+    res.setHeader("X-AI-Provider", (LAST.provider + (LAST.error ? " (after: " + LAST.error.slice(0, 80) + ")" : "")).replace(/[^\x20-\x7e]/g, " "));
     return res.status(200).json({ site });
   } catch (e) {
     console.error(e);
