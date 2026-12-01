@@ -64,7 +64,7 @@ Rules:
 - Keep the page structure: if a slot was a step, a feature, a plan name, an FAQ question or answer, a testimonial — write the same kind of thing for this business.
 - Use the business name, city, person, offer, services and prices they gave. Never invent phone numbers, emails, exact prices, awards or legal registrations; for plan prices you may write "Price on request".
 - Testimonials: short, believable sample reviews with an Indian first name + initial.
-- Slots with tag "img" are PHOTOS: replace their text with a vivid description (8-16 words) of a real photo that fits this business and that spot on the page (hero = the main scene, cards = the specific service/product). Photo descriptions only, no text in the image, Indian context where it fits.
+- Slots with tag "img" are PHOTOS: replace their text with a 2-4 word stock-photo search query in English for a real photo that fits this business and that spot (hero = the main scene, cards = the specific service/product), e.g. "airplane window sky", "dog grooming salon", "indian bride saree". Make each query different.
 - Same language as the visitor's prompt (English by default; Hinglish only if they wrote Hinglish and asked for it).
 - "color": pick a brand colour that fits the business. ACCENT_RULE
 - If an "instruction" is given (a change request), return ONLY the slots that must change to apply it (and "color" only if they asked for a colour change).`;
@@ -122,6 +122,30 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
 
   try {
+    if (body.mode === "images") {
+      const qs = Array.isArray(body.queries) ? body.queries.slice(0, 14).map(q => [String(q[0]), String(q[1] || "").slice(0, 60), q[2] === "tall" ? "portrait" : "landscape"]) : [];
+      const out = {};
+      const used = new Set();
+      await Promise.all(qs.map(async ([id, q, orient], idx) => {
+        if (!q) return;
+        try {
+          let urls = [];
+          if (process.env.PEXELS_API_KEY) {
+            const r = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&per_page=6&orientation=${orient}`, { headers: { Authorization: process.env.PEXELS_API_KEY } });
+            if (r.ok) urls = ((await r.json()).photos || []).map(p => p.src && (p.src.large2x || p.src.large)).filter(Boolean);
+          }
+          if (!urls.length) {
+            const r = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=8&license=cc0,pdm&size=large&aspect_ratio=${orient === "portrait" ? "tall" : "wide"}&mature=false`);
+            if (r.ok) urls = ((await r.json()).results || []).map(x => x.url).filter(u => /^https:/.test(u));
+          }
+          const pick = urls.find(u => !used.has(u)) || urls[0];
+          if (pick) { used.add(pick); out[id] = pick; }
+        } catch (e) { /* keep template photo */ }
+      }));
+      res.setHeader("Cache-Control", "s-maxage=86400");
+      return res.status(200).json({ images: out });
+    }
+
     if (body.mode === "rewrite") {
       const slots = Array.isArray(body.slots) ? body.slots.slice(0, 80).map(x => [Number(x[0]), String(x[1] || "").slice(0, 10), String(x[2] || "").slice(0, 200)]) : [];
       if (slots.length < 2) return res.status(400).json({ error: "slots required" });

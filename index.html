@@ -348,7 +348,7 @@ const CONFIG = {
   API_URL: "https://flexigenie-prompting.vercel.app/api/generate",   // Groq backend (Vercel). Empty = built-in builder only
   API_TIMEOUT_MS: 7000,                 // if Groq is slower than this, the built-in builder takes over
   REWRITE_TIMEOUT_MS: 14000,            // time allowed for Groq to rewrite the page text
-  IMAGE_API: "https://image.pollinations.ai/prompt/",   // free AI photos matching the business ("" = keep the template's photos)
+  PHOTOS: true,                         // swap the template photos for free stock photos that match the business
   DEMO_BUILDS: 5,
   DOMAIN: "flexifunnels.site",
   CTA_TEXT: "Register for the 1 Lakh Business Webinar →",
@@ -1079,7 +1079,9 @@ function personaliserScript(cfg){
     var url=C.imgBase+encodeURIComponent(desc+', '+(C.imgStyle||'professional photography, natural light, high detail'))+'?width='+w+'&height='+h+'&nologo=true&seed='+(img.getAttribute('data-fg')*7+3);
     var pre=new Image(); pre.onload=function(){ var pic=img.closest('picture'); if(pic) [].slice.call(pic.querySelectorAll('source')).forEach(function(x){x.remove();}); img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src=url; img.alt=desc; }; pre.src=url;
   }
-  function texts(){ if(!C.texts) return; Object.keys(C.texts).forEach(function(i){ var el=document.querySelector('[data-fg="'+i+'"]'); if(el && !el.dataset.fgDone){ el.dataset.fgDone=1; if(el.tagName==='IMG'){ if(C.imgBase) setImg(el,C.texts[i]); } else setKeep(el,C.texts[i]); } }); }
+  function texts(){ if(C.texts) Object.keys(C.texts).forEach(function(i){ var el=document.querySelector('[data-fg="'+i+'"]'); if(el && !el.dataset.fgDone && el.tagName!=='IMG'){ el.dataset.fgDone=1; setKeep(el,C.texts[i]); } });
+    if(C.imgs) window.__ffgImgs(C.imgs); }
+  window.__ffgImgs=function(m){ Object.keys(m).forEach(function(i){ var img=document.querySelector('img[data-fg="'+i+'"]'); if(!img||img.dataset.fgImg===m[i]) return; img.dataset.fgImg=m[i]; var pre=new Image(); pre.onload=function(){ var pic=img.closest('picture'); if(pic) [].slice.call(pic.querySelectorAll('source')).forEach(function(x){x.remove();}); img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src=m[i]; img.style.objectFit=img.style.objectFit||'cover'; }; pre.src=m[i]; }); };
   function run(){ texts(); wholeEls(document.body); walk(document.body); document.title=fix(document.title); heroes(); links(); }
   document.addEventListener('DOMContentLoaded',run); window.addEventListener('load',run); run();
   var mo=new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==='characterData') walk(m.target); else m.addedNodes.forEach(function(n){ wholeEls(n); walk(n); }); }); heroes(); });
@@ -1162,7 +1164,7 @@ function landingHTML(raw, d){
   const P = prepTemplate(d.template, raw);
   const extra = [d.years?d.years+"+ years of experience.":"", d.hours?"Open "+d.hours+".":"", d.offer?d.offer+".":""].filter(Boolean).join(" ");
   const hasTexts = d.texts && Object.keys(d.texts).length > 3;
-  const cfg = { pairs: buildPairs(d), h1: hasTexts?"":(d.h1||""), lead: hasTexts?"":(d.lead||""), leadAppend: (hasTexts||d.lead)?"":extra, phone: d.phone||"", email: d.email||"", texts: hasTexts ? d.texts : null, imgBase: CONFIG.IMAGE_API||"" };
+  const cfg = { pairs: buildPairs(d), h1: hasTexts?"":(d.h1||""), lead: hasTexts?"":(d.lead||""), leadAppend: (hasTexts||d.lead)?"":extra, phone: d.phone||"", email: d.email||"", texts: hasTexts ? d.texts : null, imgs: d.imgs||null };
   const baseTag = `<base href="${CONFIG.TEMPLATE_BASE}">`;
   let html = P.html;
   const A = ACCENT[d.template]||{};
@@ -1381,6 +1383,18 @@ async function aiRewrite(d, raw, instruction){
   } finally { clearTimeout(tm); }
 }
 
+async function aiImages(d){
+  if(!CONFIG.API_URL || !CONFIG.PHOTOS || !d.texts) return null;
+  const P = PREP[d.template]; if(!P) return null;
+  const queries = P.slots.filter(x=>x[1]==="img" && d.texts[x[0]]).map(x=>{ const raw = P.html; return [x[0], d.texts[x[0]], "wide"]; });
+  if(!queries.length) return null;
+  const ctrl = new AbortController(); const tm = setTimeout(()=>ctrl.abort(), 12000);
+  try{
+    const r = await fetch(CONFIG.API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal, body: JSON.stringify({ mode:"images", queries }) });
+    if(!r.ok) return null; const j = await r.json(); return j.images && Object.keys(j.images).length ? j.images : null;
+  } catch(e){ return null; } finally { clearTimeout(tm); }
+}
+
 
 /* =========================================================
    CHAT LIST (copied from the real Flexi Genie sidebar)
@@ -1497,6 +1511,7 @@ async function startBuild(prompt, title){
   const s4=addStep(box,"Building your pages","Landing page → Checkout → Thank you");
   S.current=d; await loadSite(d,0); await waitFrame(5000); $("#skel").classList.add("gone");
   doneStep(s4,["Landing","Checkout","Thank you"]);
+  if(d.texts){ aiImages(d).then(im=>{ if(!im || S.current!==d) return; d.imgs=im; try{ const w=$("#site").contentWindow; if(S.page===0 && w && w.__ffgImgs) w.__ffgImgs(im); }catch(e){} const rec=S.sites.find(s=>s.id===d._id); if(rec){ rec.data=d; save(); } }); }
   const s5=addStep(box,"Connecting your funnel","Buttons → checkout → thank-you page"); await sleep(800); doneStep(s5,["Connected"]);
   S.builds++;
   const rec={id:Date.now(), prompt, title:title||d.businessName, data:d};
