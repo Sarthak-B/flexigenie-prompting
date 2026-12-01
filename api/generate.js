@@ -78,6 +78,7 @@ Rules:
 const GEMINI_MODELS = (process.env.GEMINI_MODEL || "gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite-preview").split(",").map(s => s.trim()).filter(Boolean);
 const deadGemini = new Set(); // model ids that answered 404 on this instance
 let turn = 0;
+const LAST = { provider: "" };
 
 async function groqCall(model, system, user, maxTokens) {
   const payload = { model, temperature: 0.6, max_completion_tokens: maxTokens, response_format: { type: "json_object" },
@@ -108,7 +109,7 @@ async function geminiCall(system, user, maxTokens) {
     const body = (await r.text()).slice(0, 160);
     last = Object.assign(new Error("gemini " + model + " " + r.status + " " + body), { status: r.status });
     if (r.status === 404 || (r.status === 400 && /thinking/i.test(body))) { if (r.status === 404) deadGemini.add(model); continue; }
-    if (r.status === 429) continue; // try the next (lighter) Gemini model
+    if (r.status === 429 || r.status >= 500) continue; // busy: try the next (lighter) Gemini model
     break;
   }
   throw last || new Error("gemini unavailable");
@@ -125,7 +126,7 @@ async function callAI(system, user, maxTokens) {
   const start = turn++ % providers.length;
   let last;
   for (let k = 0; k < providers.length; k++) {
-    try { return await providers[(start + k) % providers.length](); }
+    try { const out = await providers[(start + k) % providers.length](); LAST.provider = ["groq-20b", "groq-120b", "gemini"][(start + k) % providers.length + (process.env.GROQ_API_KEY ? 0 : 2)]; return out; }
     catch (e) { last = e; console.error(String(e.message || e)); }
   }
   throw last;
@@ -149,6 +150,7 @@ module.exports = async (req, res) => {
   res.setHeader("Vary", "Origin");
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  res.setHeader("Access-Control-Expose-Headers", "X-AI-Provider");
   if (req.method === "OPTIONS") return res.status(204).end();
   if (req.method === "GET" && req.query && req.query.img) {
     // photo proxy: Pixabay blocks hot-linking, so photos are served from here (cached by Vercel's CDN)
@@ -254,6 +256,7 @@ module.exports = async (req, res) => {
         slots
       });
       const out = await callAI(REWRITE.replace("ACCENT_RULE", accentRule), user, 2600);
+      res.setHeader("X-AI-Provider", LAST.provider);
       return res.status(200).json({ texts: out.texts || {}, color: out.color || "" });
     }
 
@@ -263,6 +266,7 @@ module.exports = async (req, res) => {
     const user = current ? `Current site JSON:\n${current}\n\nChange request: ${prompt}` : `Business description: ${prompt}`;
     const site = await callAI(SYSTEM, user, 900);
     if (!TEMPLATES[site.template]) delete site.template;
+    res.setHeader("X-AI-Provider", LAST.provider);
     return res.status(200).json({ site });
   } catch (e) {
     console.error(e);
