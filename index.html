@@ -1160,11 +1160,11 @@ function prepTemplate(id, raw){
     el.__fg = true;
     cands.push({el, t, w:(W[el.nodeName]||20) + (el.closest("header,.hero,[class*=hero]")?15:0)});
   });
-  const keep = cands.map((c,i)=>({...c,i})).sort((a,b)=>b.w-a.w).slice(0,70).sort((a,b)=>a.i-b.i);
-  const slots = keep.map((c,n)=>{ c.el.setAttribute("data-fg", n); return [n, c.el.nodeName.toLowerCase(), c.t.slice(0,180)]; });
+  const keep = cands.map((c,i)=>({...c,i})).sort((a,b)=>b.w-a.w).slice(0,48).sort((a,b)=>a.i-b.i);
+  const slots = keep.map((c,n)=>{ c.el.setAttribute("data-fg", n); return [n, c.el.nodeName.toLowerCase(), c.t.slice(0,130)]; });
   const seen = new Set(); let n = slots.length;
   doc.body && [...doc.body.querySelectorAll("img")].forEach(img=>{
-    if(n >= slots.length + 12) return;
+    if(seen.size >= 8) return;
     const src = img.getAttribute("src")||""; if(!src || /\.svg($|\?)|data:image\/svg/i.test(src)) return;
     if(img.closest("nav,header nav,[class*=logo],a[class*=brand]")) return;
     const w = +img.getAttribute("width")||0, h = +img.getAttribute("height")||0; if(w && w<120) return;

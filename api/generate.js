@@ -186,7 +186,7 @@ module.exports = async (req, res) => {
         current_color: String(body.color || ""),
         slots
       });
-      const out = await callGroq(REWRITE.replace("ACCENT_RULE", accentRule), user, 3500);
+      const out = await callGroq(REWRITE.replace("ACCENT_RULE", accentRule), user, 2600);
       return res.status(200).json({ texts: out.texts || {}, color: out.color || "" });
     }
 
