@@ -11,7 +11,7 @@ Public demo of Flexi Genie for the 1 Lakh Business webinar page.
 Turn on GitHub Pages (Settings → Pages → Deploy from branch → `main` / root), then paste this into a FlexiFunnels Code element:
 
 ```html
-<iframe src="https://sarthak-b.github.io/flexigenie-prompting/" title="Flexi Genie demo"
+<iframe src="https://sarthak-b.github.io/flexigenie-prompting/?register=https%3A%2F%2FYOUR-PAGE%23register" title="Flexi Genie demo"
   style="display:block;width:100%;height:100vh;min-height:680px;max-height:920px;border:0;border-radius:14px"></iframe>
 ```
 
