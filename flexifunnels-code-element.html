@@ -1,1 +1,28 @@
-<iframe id="ff-genie-demo" src="https://sarthak-b.github.io/flexigenie-prompting/" title="Flexi Genie demo" width="100%" height="860" frameborder="0" allow="clipboard-write" style="display:block;width:100%;height:860px;border:0;border-radius:14px;background:#f4f5f7"></iframe>
+<!-- Flexi Genie demo — loads the latest version from GitHub (Sarthak-B/flexigenie-prompting) -->
+<div id="ffgenie-wrap" style="width:100%;">
+  <iframe id="ffgenie" src="https://sarthak-b.github.io/flexigenie-prompting/" title="Flexi Genie demo" width="100%" height="860" frameborder="0"
+    style="display:block;width:100%;height:860px;border:0;border-radius:14px;background:#f4f5f7;box-shadow:0 20px 60px -24px rgba(0,0,0,.35)"></iframe>
+</div>
+<style>
+  @media (max-width:860px){ #ffgenie{height:100vh!important;height:100svh!important;min-height:620px;border-radius:0!important;box-shadow:none!important} }
+</style>
+<script>
+(function () {
+  var SITE = "https://sarthak-b.github.io/flexigenie-prompting/";
+  // Where "Register" sends people. Default: the #register section of this page.
+  var REGISTER = location.href.split("#")[0] + "#register";
+  var f = document.getElementById("ffgenie");
+  if (!f || !window.fetch) return;
+  fetch(SITE + "?v=" + Date.now(), { cache: "no-store" })
+    .then(function (r) { if (!r.ok) throw 0; return r.text(); })
+    .then(function (html) {
+      var inject = '<base href="' + SITE + '"><script>window.FF_REGISTER=' + JSON.stringify(REGISTER) + ';<\/script>';
+      html = html.replace(/<head([^>]*)>/i, "<head$1>" + inject);
+      f.removeAttribute("src");
+      f.srcdoc = html;
+    })
+    .catch(function () {
+      f.src = SITE + "?register=" + encodeURIComponent(REGISTER);
+    });
+})();
+</script>
