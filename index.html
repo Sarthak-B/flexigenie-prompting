@@ -1529,8 +1529,8 @@ async function applyEdit(text){
   if(ai){
     const prevT = d.template;
     d = mergeAI(d, ai, text); changed = true;
-    if(d.template!==prevT){ d.texts=null; d.color=null; }
-    try{ const raw = await fetchTemplate(d.template); const rw = await aiRewrite(d, raw, text); if(Object.keys(rw.texts).length>3){ d.texts = Object.assign({}, d.texts||{}, rw.texts); if(rw.color && colourOK(d.template, rw.color)) d.color = rw.color; } }catch(e){}
+    if(d.template!==prevT){ d.texts=null; d.color=null; d.imgs=null; }
+    try{ const raw = await fetchTemplate(d.template); const rw = await aiRewrite(d, raw, text); if(Object.keys(rw.texts).length>0){ d.texts = Object.assign({}, d.texts||{}, rw.texts); if(rw.color && colourOK(d.template, rw.color)) d.color = rw.color; } }catch(e){}
   }
   const nm = text.match(/(?:rename(?: it)?|change (?:the )?(?:business |brand )?name|name)\s*(?:to|as|:)\s*["“']?([^"”']{2,40})["”']?\s*$/i); if(nm){ d.businessName=nm[1].trim(); changed=true; }
   const hl = text.match(/headline\s*(?:to|as|:)\s*["“']?([^"”']{4,90})["”']?\s*$/i);
