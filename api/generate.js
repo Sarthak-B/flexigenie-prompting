@@ -273,6 +273,6 @@ module.exports = async (req, res) => {
     return res.status(200).json({ site });
   } catch (e) {
     console.error(e);
-    return res.status(502).json({ error: "AI unavailable" });
+    return res.status(502).json({ error: "AI unavailable", detail: String(e && e.message || e).slice(0, 300) });
   }
 };
