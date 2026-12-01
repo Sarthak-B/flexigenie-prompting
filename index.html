@@ -1097,7 +1097,7 @@ function personaliserScript(cfg){
     img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg); img.classList.add('fgok'); }
   window.__ffgFill=function(){ [].slice.call(document.querySelectorAll('img[data-fg]')).forEach(function(img){ if(!img.dataset.fgImg) art(img); else img.classList.add('fgok'); }); };
   if(C.hideImgs){ var st=document.createElement('style'); st.textContent='img[data-fg]{opacity:0;transition:opacity .45s}img[data-fg].fgok{opacity:1}'; (document.head||document.documentElement).appendChild(st); setTimeout(function(){window.__ffgFill();},C.imgs?10:12000); }
-  window.__ffgImgs=function(m){ Object.keys(m).forEach(function(i){ var img=document.querySelector('img[data-fg="'+i+'"]'); if(!img||img.dataset.fgImg===m[i]) return; img.dataset.fgImg=m[i]; var pre=new Image(); pre.onload=function(){ var pic=img.closest('picture'); if(pic) [].slice.call(pic.querySelectorAll('source')).forEach(function(x){x.remove();}); img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src=m[i]; img.style.objectFit=img.style.objectFit||'cover'; img.classList.add('fgok'); }; pre.onerror=function(){ if(C.hideImgs) art(img); }; pre.src=m[i]; }); };
+  window.__ffgImgs=function(m){ Object.keys(m).forEach(function(i){ [].slice.call(document.querySelectorAll('img[data-fg="'+i+'"]')).forEach(function(img){ if(img.dataset.fgImg===m[i]) return; img.dataset.fgImg=m[i]; var pre=new Image(); pre.onload=function(){ var pic=img.closest('picture'); if(pic) [].slice.call(pic.querySelectorAll('source')).forEach(function(x){x.remove();}); img.removeAttribute('srcset'); img.removeAttribute('sizes'); img.src=m[i]; img.style.objectFit=img.style.objectFit||'cover'; img.classList.add('fgok'); }; pre.onerror=function(){ if(C.hideImgs) art(img); }; pre.src=m[i]; }); }); };
   function run(){ texts(); wholeEls(document.body); walk(document.body); document.title=fix(document.title); heroes(); links(); }
   document.addEventListener('DOMContentLoaded',run); window.addEventListener('load',run); run();
   var mo=new MutationObserver(function(ms){ ms.forEach(function(m){ if(m.type==='characterData') walk(m.target); else m.addedNodes.forEach(function(n){ wholeEls(n); walk(n); }); }); heroes(); });
@@ -1160,17 +1160,20 @@ function prepTemplate(id, raw){
     el.__fg = true;
     cands.push({el, t, w:(W[el.nodeName]||20) + (el.closest("header,.hero,[class*=hero]")?15:0)});
   });
-  const keep = cands.map((c,i)=>({...c,i})).sort((a,b)=>b.w-a.w).slice(0,48).sort((a,b)=>a.i-b.i);
-  const slots = keep.map((c,n)=>{ c.el.setAttribute("data-fg", n); return [n, c.el.nodeName.toLowerCase(), c.t.slice(0,130)]; });
-  const seen = new Set(); let n = slots.length;
+  const keep = cands.map((c,i)=>({...c,i})).sort((a,b)=>b.w-a.w).slice(0,60).sort((a,b)=>a.i-b.i);
+  const slots = keep.map((c,n)=>{ c.el.setAttribute("data-fg", n); return [n, c.el.nodeName.toLowerCase(), c.t.slice(0,110)]; });
+  const bySrc = new Map(); let n = slots.length; const first = n; let extra = 0;
   doc.body && [...doc.body.querySelectorAll("img")].forEach(img=>{
-    if(seen.size >= 8) return;
     const src = img.getAttribute("src")||""; if(!src || /\.svg($|\?)|data:image\/svg/i.test(src)) return;
-    if(img.closest("nav,header nav,[class*=logo],a[class*=brand]")) return;
-    const w = +img.getAttribute("width")||0, h = +img.getAttribute("height")||0; if(w && w<120) return;
-    const key = src.split("?")[0]; if(seen.has(key)) return; seen.add(key);
-    img.setAttribute("data-fg", n); img.setAttribute("data-fgw", w||1280); img.setAttribute("data-fgh", h||900);
-    slots.push([n, "img", (img.getAttribute("alt")||"photo").slice(0,120)]); n++;
+    if(img.closest("nav,[class*=logo],a[class*=brand]")) return;
+    const w = +img.getAttribute("width")||0; if(w && w<120) return;
+    const key = src.split("?")[0].replace(/-(sm|\d{3,4})(_[a-z0-9]+)?(\.\w+)$/i,"$3");
+    let id = bySrc.get(key);
+    if(id==null){
+      if(n - first < 10){ id = n++; bySrc.set(key,id); slots.push([id, "img", (img.getAttribute("alt")||"photo").slice(0,100)]); }
+      else { id = first + (extra++ % Math.max(1, n-first)); }
+    }
+    img.setAttribute("data-fg", id); img.setAttribute("data-fgw", w||1280); img.setAttribute("data-fgh", +img.getAttribute("height")||900);
   });
   const html = "<!DOCTYPE html>" + doc.documentElement.outerHTML;
   return (PREP[id] = { html, slots });
