@@ -20,3 +20,14 @@ Top of the `<script>` in `index.html` → `CONFIG` (registration link, demo buil
 
 ## Template library
 Niche → template matching and the words swapped on each page live in `TPL` and `NICHE_MAP` in `index.html`.
+
+## Groq AI (free)
+The dashboard works without AI (built-in reader). With Groq it understands any prompt, writes headlines and handles change requests.
+
+1. Get a free key: https://console.groq.com/keys
+2. https://vercel.com/new → import `Sarthak-B/flexigenie-prompting` → Deploy (no build settings needed).
+3. Vercel → Project → Settings → Environment Variables → add `GROQ_API_KEY` → Redeploy.
+4. The dashboard calls `https://flexigenie-prompting.vercel.app/api/generate` (`CONFIG.API_URL` in `index.html`).
+   If Vercel gives the project a different address, change that line.
+
+Model: `openai/gpt-oss-20b` (set `GROQ_MODEL` to change). If Groq is slow (>7 s) or down, the built-in reader takes over silently.

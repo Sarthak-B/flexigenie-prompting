@@ -345,8 +345,8 @@ const CONFIG = {
   ACCOUNT_NAME: "Saurabh Bhatnagar",   // name shown top-left of the chat area, as in the real FlexiGenie
   REGISTER_URL: "#register",
   TEMPLATE_BASE: "",                    // where the template pages live. Empty = the "templates/" folder next to this page (GitHub Pages)
-  API_URL: "",                          // no live AI backend — built-in builder is used
-  API_TIMEOUT_MS: 12000,
+  API_URL: "https://flexigenie-prompting.vercel.app/api/generate",   // Groq backend (Vercel). Empty = built-in builder only
+  API_TIMEOUT_MS: 7000,                 // if Groq is slower than this, the built-in builder takes over
   DEMO_BUILDS: 5,
   DOMAIN: "flexifunnels.site",
   CTA_TEXT: "Register for the 1 Lakh Business Webinar →",
@@ -1226,6 +1226,55 @@ function thanksHTML(d){
   </div></div>`);
 }
 
+/* =========================================================
+   GROQ (through the backend) — optional, falls back silently
+   ========================================================= */
+const EVENT_PAIRS = NICHE_MAP.find(n=>n.kind==="event").pairs;
+const AI_CACHE = {};
+async function aiPlan(prompt, current){
+  if(!CONFIG.API_URL) throw new Error("no api");
+  const key = (current ? JSON.stringify([current.template,current.businessName,current.h1]) : "") + "|" + prompt;
+  if(AI_CACHE[key]) return AI_CACHE[key];
+  const ctrl = new AbortController(); const tm = setTimeout(()=>ctrl.abort(), CONFIG.API_TIMEOUT_MS);
+  try{
+    const slim = current ? (({template,businessName,city,person,phone,email,price,offer,hours,years,services,h1,lead,kind})=>({template,businessName,city,person,phone,email,price,offer,hours,years,services,h1,lead,kind}))(current) : null;
+    const r = await fetch(CONFIG.API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal,
+      body: JSON.stringify({ prompt, current: slim }) });
+    if(!r.ok) throw new Error("api "+r.status);
+    const j = await r.json();
+    if(!j || !j.site) throw new Error("bad");
+    AI_CACHE[key] = j.site; return j.site;
+  } finally { clearTimeout(tm); }
+}
+function mergeAI(d, a){
+  const out = {...d};
+  const str = (v,max)=> typeof v==="string" && v.trim() ? v.trim().slice(0,max) : "";
+  if(a.template && TPL[a.template] && a.template!==d.template){
+    out.template = a.template;
+    out.kind = a.kind==="event" ? "event" : TPL[a.template].kind;
+    out.extraPairs = out.kind==="event" && a.template==="ebook" ? EVENT_PAIRS : [];
+  } else if(a.kind==="event" && d.template==="ebook"){ out.kind="event"; out.extraPairs=EVENT_PAIRS; }
+  [["businessName",48],["city",40],["person",40],["email",60],["offer",80],["hours",40],["h1",90],["lead",260]].forEach(([k,m])=>{ const v=str(a[k],m); if(v) out[k]=v; });
+  if(a.h1==="" && !d.h1) out.h1="";
+  const ph = str(a.phone,20).replace(/[^\d+]/g,""); if(ph.length>=10) out.phone=ph;
+  const pr = str(a.price,20); if(pr && /\d/.test(pr)) out.price = /₹/.test(pr) ? pr : "₹"+pr.replace(/[^\d,]/g,"");
+  const yr = String(a.years||"").match(/\d{1,2}/); if(yr) out.years=yr[0];
+  if(Array.isArray(a.services)){ const s=a.services.map(x=>str(x,40)).filter(Boolean).slice(0,4); if(s.length) out.services=s; }
+  const T = TPL[out.template];
+  if(Array.isArray(a.items) && a.items.length){
+    out.items = a.items.slice(0,3).map(it=>Array.isArray(it)?[str(it[0],48)||"Item", str(it[1],24)||(T.kind==="service"?"Price on visit":"")] : [str(it&&it.name,48)||"Item", str(it&&it.price,24)||""]);
+    if(out.price) out.items[0][1]=out.price;
+  } else if(out.services && out.services.length && (!d.items || JSON.stringify(out.services)!==JSON.stringify(d.services))){
+    out.items = out.kind==="event" ? [[out.services[0], out.price||"Free"]] : out.services.slice(0,3).map((s,i)=>[s, i===0&&out.price?out.price:(T.kind==="service"?"Price on visit":T.items[0][1])]);
+  } else if(out.template!==d.template){
+    out.items = out.kind==="event" ? [["Live masterclass seat", out.price||"Free"]] : T.items.map((it,i)=>[it[0], i===0&&out.price?out.price:it[1]]);
+  }
+  return out;
+}
+/* warm the template cache while the visitor is still typing */
+let _warmT=null;
+function warmTemplate(text){ clearTimeout(_warmT); _warmT=setTimeout(()=>{ if((text||"").trim().length>8){ try{ fetchTemplate(pickTemplate(text).t).catch(()=>{}); }catch(e){} } },500); }
+
 
 /* =========================================================
    CHAT LIST (copied from the real Flexi Genie sidebar)
@@ -1318,9 +1367,14 @@ async function startBuild(prompt, title){
   userMsg(prompt); await sleep(300);
   botMsg("On it — I'll understand your business, pick the best design, personalise it and connect your checkout and thank-you pages. Watch it come together on the right.");
   const box = stepsBox();
-  const d = planSite(prompt); const T = TPL[d.template];
+  let d = planSite(prompt);
+  fetchTemplate(d.template).catch(()=>{});
+  const aiP = aiPlan(prompt).then(a=>a, ()=>null);
+  const s1=addStep(box,"Understanding your business","Reading your request…");
+  const ai = (await Promise.all([aiP, sleep(1200)]))[0];
+  if(ai){ d = mergeAI(d, ai); d.lead = d.lead || ""; }
+  const T = TPL[d.template];
   const tplP = fetchTemplate(d.template).catch(e=>e);
-  const s1=addStep(box,"Understanding your business","Reading your request…"); await sleep(1200);
   const tags=[d.businessName].concat(d.city?[d.city]:[],d.person?[d.person]:[],d.services?d.services.slice(0,2):[],d.price?[d.price]:[],d.phone?["WhatsApp ✓"]:[]);
   doneStep(s1,tags);
   const s2=addStep(box,"Choosing a design from the FlexiFunnels library",`Best match: ${T.label}`); await sleep(900); doneStep(s2,[T.label+" template"]);
@@ -1344,10 +1398,12 @@ async function applyEdit(text){
   setBusy(true);
   const box=stepsBox(); const st=addStep(box,"Updating your pages", text.length>44?text.slice(0,44)+"…":text);
   let d = planSite(text, S.current); let changed=false;
+  const ai = await aiPlan(text, S.current).then(a=>a, ()=>null);
+  if(ai){ d = mergeAI(d, ai); changed = true; }
   const nm = text.match(/(?:rename(?: it)?|change (?:the )?(?:business |brand )?name|name)\s*(?:to|as|:)\s*["“']?([^"”']{2,40})["”']?\s*$/i); if(nm){ d.businessName=nm[1].trim(); changed=true; }
   const hl = text.match(/headline\s*(?:to|as|:)\s*["“']?([^"”']{4,90})["”']?\s*$/i);
   if(hl){ d.h1=hl[1].trim(); changed=true; }
-  else if(/headline/i.test(text)){ d.h1 = d.h1 ? d.h1 : (d.services&&d.services[0] ? `${d.services[0]}, done right.` : `${d.businessName}. Made for you.`); if(S.current.h1===d.h1) d.h1 = `The ${d.city?d.city+"'s ":""}favourite ${TPL[d.template].label.split(" ")[0].toLowerCase()} spot.`; changed=true; }
+  else if(!ai && /headline/i.test(text)){ d.h1 = d.h1 ? d.h1 : (d.services&&d.services[0] ? `${d.services[0]}, done right.` : `${d.businessName}. Made for you.`); if(S.current.h1===d.h1) d.h1 = `The ${d.city?d.city+"'s ":""}favourite ${TPL[d.template].label.split(" ")[0].toLowerCase()} spot.`; changed=true; }
   const before=JSON.stringify(S.current), after=JSON.stringify(d);
   if(before!==after) changed=true;
   if(/whatsapp|number|phone/i.test(text) && !d.phone){ doneStep(st,["Need your number"]); setBusy(false); botMsg("Sure — type your WhatsApp number (e.g. <b>98765 43210</b>) and I'll connect it to every WhatsApp and call button."); return; }
@@ -1393,7 +1449,7 @@ document.addEventListener("click", e=>{
   else if(t.matches("[data-q]")) applyEdit(t.dataset.q);
 });
 function autoGrow(el){ el.style.height="auto"; el.style.height=Math.min(el.scrollHeight,120)+"px"; }
-$("#prompt").addEventListener("input",e=>{ autoGrow(e.target); $("#goBtn").classList.toggle("go", e.target.value.trim().length>0); });
+$("#prompt").addEventListener("input",e=>{ autoGrow(e.target); warmTemplate(e.target.value); $("#goBtn").classList.toggle("go", e.target.value.trim().length>0); });
 $("#prompt").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); startBuild($("#prompt").value); } });
 $("#goBtn").onclick=()=>startBuild($("#prompt").value);
 $("#editIn").addEventListener("input",e=>{ autoGrow(e.target); $("#editSend").classList.toggle("go", e.target.value.trim().length>0); });
