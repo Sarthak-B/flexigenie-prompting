@@ -6,6 +6,8 @@
 //   GROQ_API_KEY   (required)  free key from https://console.groq.com/keys
 //   GROQ_MODEL     (optional)  default: openai/gpt-oss-20b
 //   ALLOWED_ORIGINS (optional) extra allowed sites, comma separated, e.g. https://1lakh.example.com
+//   GEMINI_API_KEY (optional)  free key from https://aistudio.google.com/apikey — shares the load with Groq
+//   GEMINI_MODEL   (optional)  comma list, default gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite-preview
 //   PIXABAY_API_KEY (optional) free key from https://pixabay.com/api/docs/ — matching photos (Pexels keys are paused)
 //   PEXELS_API_KEY  (optional) if you already have one
 
@@ -72,21 +74,61 @@ Rules:
 - "color": pick a brand colour that fits the business. ACCENT_RULE
 - If an "instruction" is given (a change request), return ONLY the slots that must change to apply it (and "color" only if they asked for a colour change).`;
 
-async function callGroq(system, user, maxTokens) {
-  const models = [process.env.GROQ_MODEL || "openai/gpt-oss-20b", process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-120b"];
-  let last = null;
-  for (const model of models) {
-    const payload = { model, temperature: 0.6, max_completion_tokens: maxTokens, response_format: { type: "json_object" },
-      messages: [{ role: "system", content: system }, { role: "user", content: user }] };
-    if (/gpt-oss/.test(model)) payload.reasoning_effort = "low";
-    const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
-      method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GROQ_API_KEY}` }, body: JSON.stringify(payload) });
-    if (r.ok) { const j = await r.json(); return JSON.parse(j.choices?.[0]?.message?.content || "{}"); }
-    last = r.status + " " + (await r.text()).slice(0, 200);
-    console.error("Groq", model, last);
-    if (r.status !== 429 && r.status < 500) break;
+// ---- AI providers: Groq (2 models) + Google Gemini, used in turns; if one is busy the next one answers ----
+const GEMINI_MODELS = (process.env.GEMINI_MODEL || "gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite-preview").split(",").map(s => s.trim()).filter(Boolean);
+const deadGemini = new Set(); // model ids that answered 404 on this instance
+let turn = 0;
+
+async function groqCall(model, system, user, maxTokens) {
+  const payload = { model, temperature: 0.6, max_completion_tokens: maxTokens, response_format: { type: "json_object" },
+    messages: [{ role: "system", content: system }, { role: "user", content: user }] };
+  if (/gpt-oss/.test(model)) payload.reasoning_effort = "low";
+  const r = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+    method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GROQ_API_KEY}` }, body: JSON.stringify(payload) });
+  if (!r.ok) throw Object.assign(new Error("groq " + model + " " + r.status + " " + (await r.text()).slice(0, 160)), { status: r.status });
+  const j = await r.json();
+  return JSON.parse(j.choices?.[0]?.message?.content || "{}");
+}
+async function geminiCall(system, user, maxTokens) {
+  let last;
+  for (const model of GEMINI_MODELS) {
+    if (deadGemini.has(model)) continue;
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        systemInstruction: { parts: [{ text: system }] },
+        contents: [{ role: "user", parts: [{ text: user }] }],
+        generationConfig: { temperature: 0.6, maxOutputTokens: maxTokens + 1500, responseMimeType: "application/json", thinkingConfig: { thinkingBudget: 0 } }
+      }) });
+    if (r.ok) {
+      const j = await r.json();
+      const txt = (j.candidates?.[0]?.content?.parts || []).map(p => p.text || "").join("");
+      return JSON.parse(txt.replace(/^```(json)?|```$/g, "").trim() || "{}");
+    }
+    const body = (await r.text()).slice(0, 160);
+    last = Object.assign(new Error("gemini " + model + " " + r.status + " " + body), { status: r.status });
+    if (r.status === 404 || (r.status === 400 && /thinking/i.test(body))) { if (r.status === 404) deadGemini.add(model); continue; }
+    if (r.status === 429) continue; // try the next (lighter) Gemini model
+    break;
   }
-  throw new Error(last || "groq failed");
+  throw last || new Error("gemini unavailable");
+}
+async function callAI(system, user, maxTokens) {
+  const providers = [];
+  if (process.env.GROQ_API_KEY) {
+    providers.push(() => groqCall(process.env.GROQ_MODEL || "openai/gpt-oss-20b", system, user, maxTokens));
+    providers.push(() => groqCall(process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-120b", system, user, maxTokens));
+  }
+  if (process.env.GEMINI_API_KEY) providers.push(() => geminiCall(system, user, maxTokens));
+  if (!providers.length) throw new Error("no AI key set");
+  // spread visitors across providers: each call starts with the next provider in line
+  const start = turn++ % providers.length;
+  let last;
+  for (let k = 0; k < providers.length; k++) {
+    try { return await providers[(start + k) % providers.length](); }
+    catch (e) { last = e; console.error(String(e.message || e)); }
+  }
+  throw last;
 }
 
 const hits = new Map();
@@ -126,7 +168,7 @@ module.exports = async (req, res) => {
   }
   if (req.method === "GET" && req.query && req.query.health) {
     const out = {};
-    for (const model of [process.env.GROQ_MODEL || "openai/gpt-oss-20b", process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-120b", "llama-3.1-8b-instant", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"]) {
+    for (const model of (process.env.GROQ_API_KEY ? [process.env.GROQ_MODEL || "openai/gpt-oss-20b", process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-120b"] : [])) {
       try {
         const r = await fetch("https://api.groq.com/openai/v1/chat/completions", { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${process.env.GROQ_API_KEY}` },
           body: JSON.stringify({ model, max_completion_tokens: 5, messages: [{ role: "user", content: "hi" }] }) });
@@ -134,11 +176,20 @@ module.exports = async (req, res) => {
         out[model] = { status: r.status, rpm: h("x-ratelimit-limit-requests"), rpd_left: h("x-ratelimit-remaining-requests"), tpm: h("x-ratelimit-limit-tokens"), tpm_left: h("x-ratelimit-remaining-tokens") };
       } catch (e) { out[model] = { error: String(e) }; }
     }
+    if (process.env.GEMINI_API_KEY) {
+      for (const model of GEMINI_MODELS) {
+        try {
+          const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+            body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: "hi" }] }], generationConfig: { maxOutputTokens: 5 } }) });
+          out["gemini:" + model] = { status: r.status, note: r.ok ? "ok" : (await r.text()).slice(0, 120) };
+        } catch (e) { out["gemini:" + model] = { error: String(e) }; }
+      }
+    } else out.gemini = "GEMINI_API_KEY not set";
     return res.status(200).json(out);
   }
   if (req.method !== "POST") return res.status(405).json({ error: "POST only" });
   if (!allowed(origin)) return res.status(403).json({ error: "origin not allowed" });
-  if (!process.env.GROQ_API_KEY) return res.status(500).json({ error: "GROQ_API_KEY not set" });
+  if (!process.env.GROQ_API_KEY && !process.env.GEMINI_API_KEY) return res.status(500).json({ error: "no AI key set" });
 
   // 30 AI calls (about 15 builds) per 10 minutes per visitor (per warm instance) — protects the free Groq quota
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "anon";
@@ -202,7 +253,7 @@ module.exports = async (req, res) => {
         current_color: String(body.color || ""),
         slots
       });
-      const out = await callGroq(REWRITE.replace("ACCENT_RULE", accentRule), user, 2600);
+      const out = await callAI(REWRITE.replace("ACCENT_RULE", accentRule), user, 2600);
       return res.status(200).json({ texts: out.texts || {}, color: out.color || "" });
     }
 
@@ -210,7 +261,7 @@ module.exports = async (req, res) => {
     if (prompt.length < 3) return res.status(400).json({ error: "prompt required" });
     const current = body.current && typeof body.current === "object" ? JSON.stringify(body.current).slice(0, 3000) : "";
     const user = current ? `Current site JSON:\n${current}\n\nChange request: ${prompt}` : `Business description: ${prompt}`;
-    const site = await callGroq(SYSTEM, user, 900);
+    const site = await callAI(SYSTEM, user, 900);
     if (!TEMPLATES[site.template]) delete site.template;
     return res.status(200).json({ site });
   } catch (e) {

@@ -36,3 +36,9 @@ Model: `openai/gpt-oss-20b` (set `GROQ_MODEL` to change). If Groq is slow (>7 s)
 Groq writes a photo search for every image on the template, and the page swaps in matching photos.
 - Best: free Pixabay key (https://pixabay.com/api/docs/ — sign in, the key is shown on that page) → Vercel env `PIXABAY_API_KEY` → Redeploy. Pixabay photos need no credit. (`PEXELS_API_KEY` also works if you have one; new Pexels keys are paused.)
 - Without a key it uses public-domain photos from Openverse, which are fewer and lower quality.
+
+## Google Gemini (shares the load with Groq)
+1. https://aistudio.google.com/apikey → Create API key (free).
+2. Vercel → Settings → Environment Variables → `GEMINI_API_KEY` → Redeploy.
+Each AI call starts with the next provider in line (Groq model 1, Groq model 2, Gemini), and falls through to the others if one is busy.
+Check all providers: `/api/generate?health=1`.
