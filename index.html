@@ -1412,7 +1412,7 @@ $("#whoName").textContent=CONFIG.ACCOUNT_NAME; $("#heroName").textContent=CONFIG
 if(!CONFIG.TEMPLATE_BASE){ try{ CONFIG.TEMPLATE_BASE = new URL('templates/', location.href).href; }catch(e){} }
 renderChats(); renderPick(); renderCredits();
 if(window.innerWidth<=860) $("#prompt").placeholder="Ask for a change…";
-try{ const sp=new URLSearchParams(location.search); const q=sp.get("prompt"); if(q){ $("#prompt").value=q; } const rg=sp.get("register"); if(rg && /^https?:\/\//.test(rg)) CONFIG.REGISTER_URL=rg; }catch(e){}
+try{ const sp=new URLSearchParams(location.search); const q=sp.get("prompt"); if(q){ $("#prompt").value=q; } const rg=sp.get("register"); if(rg && /^https?:\/\//.test(rg)) CONFIG.REGISTER_URL=rg; else if(window.top!==window && CONFIG.REGISTER_URL.charAt(0)==="#" && document.referrer) CONFIG.REGISTER_URL=document.referrer.split("#")[0]+CONFIG.REGISTER_URL; }catch(e){}
 </script>
 </body>
 </html>
