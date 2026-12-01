@@ -42,10 +42,10 @@ Return:
  "offer": "offer/discount if given (short), else empty",
  "hours": "opening hours if given, else empty",
  "years": "years of experience as a number if given, else empty",
- "services": ["up to 4 services/products they mentioned, 1-4 words each"],
- "h1": "a headline of max 8 words written for THIS business. Leave empty ONLY when the business is exactly the template's main example (a gym on gym, a restaurant on restaurant, a saree brand on fashion, etc.). Pets, dental, coaching, bakery-on-restaurant, candles-on-headphones etc. MUST get a headline",
- "lead": "one sentence (max 28 words) introducing the business, using their name, city and services",
- "items": [["name of what customers buy/book", "price or 'Free' or 'Price on visit'"]]   // 1-3 items for the checkout page
+ "services": ["ONLY services/products the user actually mentioned, 1-4 words each, max 4 — empty array if they named none"],
+ "h1": "a benefit-driven headline of max 8 words written for THIS business (a promise to the customer, not the business name or category). Leave empty ONLY when the business is exactly the template's main example (a gym on gym, a restaurant on restaurant, a saree brand on fashion, etc.). Pets, dental, coaching, bakery-on-restaurant, candles-on-headphones etc. MUST get a headline",
+ "lead": "one warm sentence (max 28 words) introducing the business with their name, plus city/services only if given (never write 'your city')",
+ "items": [["what customers buy/book", "the price the user gave, else 'Free' for a free event, else 'Price on visit'"]]   // 1-3 items; NEVER invent prices
 }
 
 Rules: never invent phone numbers, emails, prices, awards or reviews. Use only details the user gave (or leave empty).
