@@ -1,0 +1,904 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050506">
+<title>AURIX Nocturne — Complete Experience</title>
+<link rel="preconnect" href="https://d8j0ntlcm91z4.cloudfront.net">
+<style>
+
+:root{
+  --bg:#050506;--bg2:#09090b;--panel:#0c0c10;--panel2:#111116;
+  --line:rgba(255,255,255,.10);--line2:rgba(215,216,255,.28);
+  --text:#f4f3f1;--muted:#858791;--soft:#b9bbc2;
+  --accent:#d7d8ff;--accent2:#aeb2ff;--max:1440px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;color:var(--text);background:
+  radial-gradient(circle at 78% 8%,rgba(170,174,255,.10),transparent 25%),
+  radial-gradient(circle at 5% 75%,rgba(255,255,255,.045),transparent 24%),var(--bg);
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  overflow-x:hidden
+}
+a{color:inherit;text-decoration:none} button,input,select{font:inherit}
+img{max-width:100%;display:block}
+.noise{position:fixed;inset:0;pointer-events:none;z-index:100;opacity:.025;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 180 180' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.45'/%3E%3C/svg%3E");mix-blend-mode:screen}
+.progress{position:fixed;top:0;left:0;height:2px;width:0;z-index:120;background:linear-gradient(90deg,var(--accent2),#fff);box-shadow:0 0 20px rgba(215,216,255,.45)}
+.wrap{width:min(calc(100% - 48px),var(--max));margin:auto}
+.eyebrow{font-size:10px;text-transform:uppercase;letter-spacing:.28em;color:#74767f}
+.nav{
+  position:fixed;top:0;left:0;right:0;height:76px;z-index:80;
+  border-bottom:1px solid rgba(255,255,255,.07);background:rgba(5,5,6,.68);backdrop-filter:blur(20px)
+}
+.nav-inner{height:100%;display:flex;align-items:center;justify-content:space-between}
+.brand{font-size:12px;letter-spacing:.52em;margin-right:-.52em}
+.navlinks{display:flex;gap:28px;font-size:10px;color:#9799a1;text-transform:uppercase;letter-spacing:.17em}
+.navlinks a{transition:color .2s,opacity .2s}.navlinks a:hover{color:#fff}
+.nav-actions{display:flex;gap:10px;align-items:center}
+.icon-btn{
+  width:34px;height:34px;border:1px solid var(--line);border-radius:999px;background:transparent;color:#d4d5db;
+  display:grid;place-items:center;cursor:pointer
+}
+.hero{min-height:100svh;padding-top:76px}
+.hero-grid{min-height:calc(100svh - 76px);display:grid;grid-template-columns:1fr 1.04fr;align-items:center;gap:30px}
+.hero-copy{padding:80px 0;position:relative;z-index:2}
+.hero-title{
+  margin:22px 0 20px;font:400 clamp(66px,8vw,128px)/.82 Georgia,"Times New Roman",serif;
+  letter-spacing:-.065em
+}
+.hero-title em{font-style:italic;color:#b6b8c1}
+.hero-sub{max-width:505px;color:#9799a2;font-size:15px;line-height:1.8;margin:0 0 32px}
+.hero-actions{display:flex;flex-wrap:wrap;gap:12px}
+.btn{
+  display:inline-flex;align-items:center;gap:10px;padding:13px 18px;border:1px solid rgba(255,255,255,.17);
+  border-radius:999px;text-transform:uppercase;letter-spacing:.16em;font-size:10px;transition:transform .25s,background .25s,border-color .25s,box-shadow .25s
+}
+.btn.primary{background:#f2f2ef;color:#060609;border-color:#f2f2ef}.btn:hover{transform:translateY(-2px)}
+.hero-meta{display:flex;gap:28px;margin-top:54px;color:#6e7078;font-size:10px;text-transform:uppercase;letter-spacing:.18em}
+.hero-meta span{display:block;color:#c1c2c8;margin-top:8px;font-size:12px;text-transform:none;letter-spacing:.02em}
+.stage{position:relative;min-height:720px;display:grid;place-items:center;overflow:hidden}
+.orb{position:absolute;width:670px;height:670px;border-radius:50%;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.075),transparent 48%);box-shadow:inset 0 0 100px rgba(165,168,255,.08)}
+.ring{position:absolute;border:1px solid rgba(255,255,255,.08);border-radius:50%}.r1{width:770px;height:770px}.r2{width:920px;height:920px;border-color:rgba(255,255,255,.035)}
+.hero-product{position:relative;width:min(760px,95%);aspect-ratio:1/1;transform:rotate(-2deg);filter:drop-shadow(0 50px 60px rgba(0,0,0,.7));transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
+.hero-product img{width:100%;height:100%;object-fit:cover;mix-blend-mode:screen;filter:contrast(1.05) brightness(.90);border-radius:30px}
+.stage:hover .hero-product{transform:rotate(1deg) scale(1.025)}
+.stage-caption{position:absolute;right:20px;bottom:36px;color:#6f7179;font-size:9px;letter-spacing:.24em;text-transform:uppercase}
+.section{padding:120px 0;border-top:1px solid rgba(255,255,255,.06)}
+.section-head{display:flex;align-items:end;justify-content:space-between;gap:35px;margin-bottom:54px}
+.section-title{font:400 clamp(40px,5vw,76px)/.95 Georgia,serif;letter-spacing:-.055em;margin:12px 0 0}
+.section-copy{max-width:540px;color:#8e9098;font-size:14px;line-height:1.75}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.card{border:1px solid rgba(255,255,255,.08);border-radius:24px;overflow:hidden;background:linear-gradient(150deg,#101014,#09090c);box-shadow:0 24px 70px rgba(0,0,0,.2)}
+.product-card{padding:14px}
+.product-visual{height:420px;position:relative;overflow:hidden;border-radius:16px;background:#0a0a0d}
+.product-visual img{width:100%;height:100%;object-fit:cover;transition:transform .8s cubic-bezier(.2,.8,.2,1),filter .6s}
+.product-card:hover .product-visual img{transform:scale(1.05);filter:contrast(1.04) brightness(.94)}
+.product-visual:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 52%,rgba(0,0,0,.32))}
+.product-body{padding:22px 8px 8px}
+.product-line{display:flex;justify-content:space-between;gap:16px}.product-name{font-size:17px}.price{font-size:13px;color:#d6d7dc}
+.product-desc{color:#7d7f87;font-size:12px;line-height:1.6;margin:10px 0 18px}.pill-row{display:flex;gap:8px;flex-wrap:wrap}.pill{padding:7px 10px;border:1px solid var(--line);border-radius:999px;font-size:9px;color:#a8aab1;letter-spacing:.16em;text-transform:uppercase}
+.card-buy{margin-top:14px;display:flex;justify-content:space-between;align-items:center;gap:10px}.swatches{display:flex;gap:6px}.swatches i{width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.35);display:block}
+.swatches .black{background:#090909}.swatches .silver{background:#d1d2d6}.swatches .blue{background:#202938}
+.btn.small{padding:10px 13px;font-size:9px}
+.spec-strip{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:44px}.spec{border-top:1px solid rgba(255,255,255,.1);padding-top:20px}.spec b{display:block;font-size:26px;font-weight:500}.spec span{display:block;margin-top:8px;color:#777982;font-size:10px;letter-spacing:.16em;text-transform:uppercase}
+.feature-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}.feature-big{min-height:560px;padding:34px;display:flex;flex-direction:column;justify-content:flex-end;position:relative;overflow:hidden}.feature-big img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.65;filter:brightness(.55);transition:transform 1s}.feature-big:hover img{transform:scale(1.045)}.feature-big:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.05),rgba(0,0,0,.8))}
+.feature-big>*{position:relative;z-index:2}.feature-big .num{position:absolute;top:28px;right:28px;color:#73757c;font-size:10px;letter-spacing:.2em}.feature-title{font:400 clamp(44px,5vw,74px)/.95 Georgia,serif;letter-spacing:-.05em;margin:0 0 14px}.feature-copy{color:#8a8c94;max-width:530px;line-height:1.7;font-size:13px}
+.side-stack{display:grid;gap:16px}.feature-small{min-height:272px;position:relative;overflow:hidden;padding:28px;display:flex;flex-direction:column;justify-content:flex-end}.feature-small img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.56;filter:brightness(.58)}.feature-small:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 20%,rgba(0,0,0,.9))}
+.feature-small>*{position:relative;z-index:2}.feature-small h3{font-size:20px;font-weight:500;margin:8px 0}.feature-small p{color:#85878f;line-height:1.65;font-size:12px;margin:0}
+.story{display:grid;grid-template-columns:1.15fr .85fr;gap:16px}.story-right{display:grid;gap:16px}.story-image{min-height:380px;position:relative;border:1px solid rgba(255,255,255,.08);border-radius:24px;overflow:hidden;background:#09090c}.story-image.small{min-height:230px}.story-image img{width:100%;height:100%;object-fit:cover;transition:transform .9s}.story-image:hover img{transform:scale(1.04)}.story-image:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.72))}.story-label{position:absolute;z-index:2;left:24px;right:24px;bottom:22px;display:flex;justify-content:space-between;gap:15px;text-transform:uppercase;letter-spacing:.18em;font-size:9px;text-shadow:0 2px 12px #000}.story-label span:last-child{color:#a3a5ac;text-align:right}
+.quote{padding:70px 44px;text-align:center}.quote p{max-width:950px;margin:15px auto 22px;font:400 clamp(28px,4vw,54px)/1.08 Georgia,serif}.quote small{font-size:10px;color:#73757d;letter-spacing:.22em;text-transform:uppercase}
+.cta{margin-top:100px;padding:70px;border:1px solid rgba(255,255,255,.10);border-radius:30px;background:radial-gradient(circle at 76% 32%,rgba(158,163,255,.16),transparent 25%),linear-gradient(145deg,#101014,#08080b);display:flex;align-items:end;justify-content:space-between;gap:30px}.cta h2{margin:10px 0 0;font:400 clamp(43px,5vw,74px)/.95 Georgia,serif;letter-spacing:-.05em}
+
+.checkout{padding-top:140px}.checkout-grid{display:grid;grid-template-columns:minmax(0,1.18fr) minmax(350px,.82fr);gap:18px;align-items:start}.checkout-panel{border:1px solid rgba(255,255,255,.1);border-radius:28px;overflow:hidden;background:linear-gradient(145deg,rgba(255,255,255,.025),rgba(255,255,255,.012));box-shadow:0 30px 100px rgba(0,0,0,.35)}
+.form-section{padding:28px;border-bottom:1px solid rgba(255,255,255,.065)}.form-section:last-child{border-bottom:0}.section-head2{display:flex;justify-content:space-between;gap:20px;align-items:center;margin-bottom:22px}.section-head2 strong{font-size:13px;font-weight:500}.section-num{font-size:10px;color:#62646c;letter-spacing:.18em;text-transform:uppercase}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field.full{grid-column:1/-1}.field label{display:block;margin:0 0 8px 2px;font-size:9px;color:#74767f;letter-spacing:.17em;text-transform:uppercase}.field input,.field select{width:100%;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.09);background:#08080a;color:#ededed;outline:none;transition:border-color .25s,box-shadow .25s,transform .25s,background .25s}.field input::placeholder{color:#5e6068}.field input:focus,.field select:focus{border-color:rgba(215,216,255,.45);box-shadow:0 0 0 4px rgba(215,216,255,.055),0 0 30px rgba(215,216,255,.06);transform:translateY(-1px)}
+.payment-methods{display:grid;gap:10px}.payment{display:flex;align-items:center;gap:13px;padding:14px;border-radius:16px;border:1px solid rgba(255,255,255,.08);background:#08080a;cursor:pointer;transition:transform .25s,border-color .25s,background .25s}.payment:hover{transform:translateX(3px);border-color:rgba(215,216,255,.20)}.payment.selected{border-color:rgba(215,216,255,.43);background:rgba(215,216,255,.055)}.radio{width:18px;height:18px;border:1px solid #555861;border-radius:50%;display:grid;place-items:center}.radio:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--accent);transform:scale(0);transition:transform .2s}.payment.selected .radio{border-color:var(--accent2)}.payment.selected .radio:after{transform:scale(1)}.payment-icon{width:28px;height:28px;border-radius:8px;display:grid;place-items:center;border:1px solid rgba(255,255,255,.08);background:#0e0f12;color:#d9dae0;font-size:10px}.payment-copy strong{font-size:12px;font-weight:500;display:block}.payment-copy span{display:block;font-size:10px;color:#6f7179;margin-top:3px}
+.summary-panel{position:sticky;top:98px}.summary-hero{min-height:215px;padding:28px;position:relative;overflow:hidden;background:radial-gradient(circle at 75% 30%,rgba(215,216,255,.14),transparent 30%),linear-gradient(145deg,#121318,#08080a)}.summary-hero img{position:absolute;right:-30px;bottom:-58px;width:310px;height:255px;object-fit:cover;border-radius:18px;transform:rotate(-7deg);filter:brightness(.78) contrast(1.05);transition:transform .8s}.summary-hero:hover img{transform:rotate(-3deg) scale(1.04)}.summary-copy{position:relative;z-index:2}.summary-copy small{display:block;color:#74767e;font-size:9px;text-transform:uppercase;letter-spacing:.22em;margin-bottom:8px}.summary-copy h3{margin:0;font:400 35px/.95 Georgia,serif}.summary-copy p{font-size:10px;color:#94969d;margin:10px 0 0}.summary-body{padding:28px}.sum-row{display:flex;justify-content:space-between;gap:20px;padding:10px 0;color:#8e9097;font-size:12px}.sum-row b{font-weight:500;color:#dedde1}.sum-row.total{margin-top:10px;padding-top:20px;border-top:1px solid rgba(255,255,255,.08);font-size:13px}.sum-row.total b{font-size:19px;color:#fff}.note{font-size:10px;line-height:1.6;color:#666870;margin-top:3px}.mini-notes{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}.mini-note{padding:12px;border:1px solid rgba(255,255,255,.07);border-radius:14px;background:rgba(255,255,255,.015)}.mini-note b{font-size:11px;display:block;margin-bottom:4px}.mini-note span{font-size:9px;line-height:1.5;color:#686a72}.terms{display:flex;gap:9px;align-items:flex-start;margin-top:18px}.terms input{width:16px;height:16px;accent-color:#d7d8ff;margin-top:1px}.terms label{font-size:10px;line-height:1.55;color:#70727a}.place-order{width:100%;margin-top:18px;padding:16px 18px;border:0;border-radius:999px;background:#f2f2ef;color:#07070a;text-transform:uppercase;letter-spacing:.18em;font-size:10px;cursor:pointer;position:relative;overflow:hidden;box-shadow:0 12px 40px rgba(215,216,255,.10);transition:transform .25s,box-shadow .25s}.place-order:before{content:"";position:absolute;inset:-1px;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.65) 50%,transparent 80%);transform:translateX(-120%);transition:transform .7s}.place-order:hover{transform:translateY(-2px);box-shadow:0 18px 50px rgba(215,216,255,.16)}.place-order:hover:before{transform:translateX(120%)}.place-order span{position:relative;z-index:1}
+.back{display:inline-flex;gap:8px;margin-top:22px;color:#858790;font-size:10px;text-transform:uppercase;letter-spacing:.16em;transition:color .2s,transform .2s}.back:hover{color:#fff;transform:translateX(-3px)}
+.toast{position:fixed;left:50%;bottom:26px;z-index:150;transform:translate(-50%,20px);opacity:0;pointer-events:none;padding:13px 18px;border:1px solid rgba(215,216,255,.24);border-radius:999px;background:rgba(12,12,16,.92);backdrop-filter:blur(18px);color:#e9e9ec;font-size:10px;text-transform:uppercase;letter-spacing:.15em;box-shadow:0 20px 60px rgba(0,0,0,.5);transition:opacity .35s,transform .35s}.toast.show{opacity:1;transform:translate(-50%,0)}
+footer{padding:36px 0 60px;color:#666871;font-size:9px;text-transform:uppercase;letter-spacing:.17em}.footer-row{display:flex;justify-content:space-between;gap:20px;border-top:1px solid rgba(255,255,255,.06);padding-top:22px}
+
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s cubic-bezier(.2,.8,.2,1),transform .8s cubic-bezier(.2,.8,.2,1)}.reveal.visible{opacity:1;transform:none}
+
+/* CHECKOUT MOTION UPGRADE */
+.checkout-panel{will-change:transform,box-shadow;transition:transform .55s cubic-bezier(.2,.8,.2,1),box-shadow .55s,border-color .4s}
+.checkout-panel:hover{transform:translateY(-4px);box-shadow:0 42px 120px rgba(0,0,0,.46),0 0 0 1px rgba(215,216,255,.035);border-color:rgba(215,216,255,.16)}
+.form-section{position:relative;overflow:hidden}
+.form-section:before{content:"";position:absolute;inset:0 0 auto 0;height:1px;background:linear-gradient(90deg,transparent,rgba(215,216,255,.30),transparent);transform:translateX(-100%);opacity:0;transition:transform .8s ease,opacity .3s}
+.form-section:focus-within:before{transform:translateX(100%);opacity:1}
+.field label{transition:color .25s,transform .25s}.field:focus-within label{color:#cfd1ff;transform:translateX(2px)}
+.field input,.field select{background:linear-gradient(135deg,#08080a,#0b0b0f)}
+.field input:focus,.field select:focus{box-shadow:0 0 0 4px rgba(215,216,255,.06),0 0 42px rgba(170,174,255,.10),inset 0 0 24px rgba(215,216,255,.015)}
+.payment{overflow:hidden;position:relative}.payment:after{content:"";position:absolute;inset:0;background:linear-gradient(110deg,transparent 20%,rgba(255,255,255,.055) 50%,transparent 80%);transform:translateX(-120%);transition:transform .75s ease;pointer-events:none}.payment:hover:after{transform:translateX(120%)}.payment.selected{animation:paymentSelect .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes paymentSelect{0%{transform:scale(.985)}55%{transform:scale(1.012)}100%{transform:scale(1)}}
+.summary-hero:before{content:"";position:absolute;width:250px;height:250px;border-radius:50%;right:-80px;top:-110px;background:rgba(215,216,255,.12);filter:blur(60px);animation:auroraFloat 7s ease-in-out infinite alternate;z-index:0}
+.summary-hero:after{content:"";position:absolute;inset:0;background:linear-gradient(120deg,transparent 35%,rgba(255,255,255,.035) 50%,transparent 65%);transform:translateX(-120%);animation:summarySweep 5s ease-in-out infinite;z-index:1;pointer-events:none}
+.summary-hero img{animation:productFloat 5.5s ease-in-out infinite}
+@keyframes productFloat{0%,100%{transform:rotate(-7deg) translate3d(0,0,0)}50%{transform:rotate(-4deg) translate3d(-8px,-8px,0)}}
+@keyframes auroraFloat{from{transform:translate3d(0,0,0) scale(1)}to{transform:translate3d(-35px,26px,0) scale(1.18)}}
+@keyframes summarySweep{0%,25%{transform:translateX(-120%)}55%,100%{transform:translateX(120%)}}
+.sum-row{transition:transform .25s,color .25s}.sum-row:hover{transform:translateX(4px);color:#b7b9c1}.sum-row.total:hover{transform:none}
+.mini-note{transition:transform .35s,border-color .35s,background .35s}.mini-note:hover{transform:translateY(-4px);border-color:rgba(215,216,255,.18);background:rgba(215,216,255,.025)}
+.terms label{transition:color .25s}.terms:has(input:checked) label{color:#b7b9c4}
+.place-order{transform-origin:center}.place-order:active{transform:scale(.985)}.place-order.loading{pointer-events:none}.place-order.loading span{opacity:0}
+.place-order.loading:after{content:"";position:absolute;width:15px;height:15px;border:2px solid rgba(0,0,0,.18);border-top-color:#08080a;border-radius:50%;left:50%;top:50%;margin:-8px 0 0 -8px;animation:spin .75s linear infinite;z-index:2}
+@keyframes spin{to{transform:rotate(360deg)}}
+.toast.show{animation:toastPop .4s cubic-bezier(.2,.8,.2,1)}
+@keyframes toastPop{0%{transform:translate(-50%,18px) scale(.96)}70%{transform:translate(-50%,-2px) scale(1.01)}100%{transform:translate(-50%,0) scale(1)}}
+.checkout .reveal{transform:translateY(32px) scale(.985)}.checkout .reveal.visible{transform:none}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+
+
+/* ===================== REFINEMENT LAYER ===================== */
+:root{--ease:cubic-bezier(.2,.8,.2,1);--ease-io:cubic-bezier(.65,0,.35,1)}
+.field input,.field select{transition:border-color .25s,box-shadow .25s,transform .25s,background .25s}
+
+/* nav: glass deepens on scroll, hides on scroll-down, active section underline */
+.nav{transition:background .4s,border-color .4s,transform .6s var(--ease)}
+.nav.scrolled{background:rgba(5,5,6,.86);border-bottom-color:rgba(255,255,255,.09)}
+.nav.hide{transform:translateY(-101%)}
+.navlinks a{position:relative;padding:6px 0}
+.navlinks a:after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--accent);transform:scaleX(0);transform-origin:right;transition:transform .5s var(--ease)}
+.navlinks a:hover:after,.navlinks a.on:after{transform:scaleX(1);transform-origin:left}
+.navlinks a.on{color:#fff}
+.icon-btn{position:relative;transition:border-color .25s,background .25s,transform .25s}
+.icon-btn:hover{border-color:rgba(215,216,255,.38);background:rgba(255,255,255,.04)}
+.icon-btn:active{transform:scale(.94)}
+.icon-btn svg{width:15px;height:15px}
+.bag-count{position:absolute;top:-5px;right:-5px;min-width:17px;height:17px;padding:0 4px;border-radius:9px;background:var(--accent);color:#07070a;font-size:9px;font-weight:600;
+  display:grid;place-items:center;transform:scale(0);transition:transform .5s cubic-bezier(.3,1.7,.5,1)}
+.bag-count.on{transform:scale(1)}
+.bag-count.bump{animation:bagBump .55s cubic-bezier(.3,1.7,.5,1)}
+@keyframes bagBump{40%{transform:scale(1.45)}100%{transform:scale(1)}}
+
+/* word-by-word title reveals */
+.split .w{display:inline-block;overflow:hidden;vertical-align:top;padding:0 .07em .12em 0;margin:0 -.07em -.12em 0}
+.split .w>span{display:inline-block;transform:translate3d(0,108%,0) rotate(4deg);transform-origin:0 100%;transition:transform 1.15s var(--ease)}
+.split.visible .w>span,.split.in .w>span{transform:none}
+.hero-title.split .w{padding-bottom:.16em;margin-bottom:-.16em}
+
+/* page intro */
+.hero .hero-copy>*:not(.hero-title){opacity:0;transform:translateY(18px);transition:opacity 1s var(--ease),transform 1s var(--ease)}
+body.ready .hero .hero-copy>*{opacity:1;transform:none}
+body.ready .hero .hero-copy>.hero-sub{transition-delay:.45s}
+body.ready .hero .hero-copy>.hero-actions{transition-delay:.58s}
+body.ready .hero .hero-copy>.hero-meta{transition-delay:.7s}
+.hero .hero-copy.reveal{opacity:1;transform:none}
+.stage{opacity:0;transform:scale(.96);transition:opacity 1.4s var(--ease) .15s,transform 1.6s var(--ease) .15s}
+body.ready .stage{opacity:1;transform:none}
+
+/* ===================== HERO COLOURWAY CAROUSEL ===================== */
+.stage{--tint:215,216,255;touch-action:pan-y}
+.orb{background:radial-gradient(circle at 50% 45%,rgba(var(--tint),.13),transparent 52%);box-shadow:inset 0 0 120px rgba(var(--tint),.09);transition:background 1.4s,box-shadow 1.4s}
+.ring{animation:ringSpin 70s linear infinite}.r2{animation-duration:110s;animation-direction:reverse}
+.ring:before{content:"";position:absolute;top:-3px;left:50%;width:5px;height:5px;border-radius:50%;background:rgba(var(--tint),.9);box-shadow:0 0 14px rgba(var(--tint),.9);transition:background 1.4s,box-shadow 1.4s}
+.r2:before{top:auto;bottom:-2px;left:22%;width:4px;height:4px;opacity:.6}
+@keyframes ringSpin{to{transform:rotate(360deg)}}
+.hero-tilt{position:relative;width:min(590px,88%);aspect-ratio:4/5;transition:transform .9s var(--ease);will-change:transform}
+.hero-float{position:absolute;inset:0;animation:heroFloat 7s ease-in-out infinite}
+@keyframes heroFloat{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-14px,0)}}
+.hero-slide{--d:1;position:absolute;inset:0;margin:0;opacity:0;pointer-events:none;
+  transform:translate3d(calc(11% * var(--d)),2%,0) rotate(calc(6deg * var(--d))) scale(.88);filter:blur(12px) brightness(.6);
+  transition:opacity .9s var(--ease),transform 1.35s var(--ease),filter 1s var(--ease)}
+.hero-slide.is-active{opacity:1;transform:none;filter:none;pointer-events:auto}
+.hero-slide.is-leaving{opacity:0;transform:translate3d(calc(-11% * var(--d)),-1%,0) rotate(calc(-6deg * var(--d))) scale(.9);filter:blur(12px) brightness(.5)}
+.hero-slide img{width:100%;height:100%;object-fit:contain;mix-blend-mode:screen;filter:drop-shadow(0 50px 60px rgba(0,0,0,.7));
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 80%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 80%,transparent 100%)}
+.hero-sheen{position:absolute;inset:0;pointer-events:none;background:linear-gradient(115deg,transparent 40%,rgba(255,255,255,.05) 50%,transparent 60%);transform:translateX(-120%);mix-blend-mode:screen}
+.stage.flash .hero-sheen{animation:sheen 1.4s var(--ease)}
+@keyframes sheen{to{transform:translateX(120%)}}
+.stage-caption{top:34px;bottom:auto;transition:opacity .45s,transform .45s}
+.stage-caption.out{opacity:0;transform:translateY(-6px)}
+.hero-ctrl{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);display:flex;align-items:center;gap:16px;z-index:4;white-space:nowrap}
+.hero-ctrl .icon-btn{width:38px;height:38px;background:rgba(5,5,6,.4);backdrop-filter:blur(10px)}
+.hero-name{min-width:148px;text-align:center;font-size:10px;letter-spacing:.24em;text-transform:uppercase;color:#c9cad0;transition:opacity .45s,transform .45s}
+.hero-name.out{opacity:0;transform:translateY(6px)}
+.hero-name small{display:block;margin-top:6px;color:#6e7078;font-size:9px}
+.hdots{display:flex;gap:8px}
+.hdot{position:relative;width:34px;height:14px;border:0;padding:0;background:none;cursor:pointer}
+.hdot:before,.hdot i{content:"";position:absolute;left:0;top:6px;height:2px;border-radius:2px}
+.hdot:before{right:0;background:rgba(255,255,255,.14)}
+.hdot i{width:0;background:#f2f2ef}
+.hdot.done i{width:100%;opacity:.35}
+.hdot.on i{animation:dotFill var(--dur,6s) linear forwards;opacity:1}
+.stage.paused .hdot.on i{animation-play-state:paused}
+@keyframes dotFill{from{width:0}to{width:100%}}
+
+/* ===================== COLLECTION CAROUSEL (centre-stage coverflow) ===================== */
+.cflow{position:relative;height:var(--h,760px);perspective:1800px;touch-action:pan-y;-webkit-user-select:none;user-select:none;cursor:grab}
+.cflow.dragging{cursor:grabbing}
+.cflow img{-webkit-user-drag:none}
+.cflow .product-card{position:absolute;top:0;left:50%;width:var(--cw,540px);margin-left:calc(var(--cw,540px) / -2);transform-origin:50% 60%;
+  transform:translate3d(calc(var(--x,0) * 1px),0,0) rotateY(calc(var(--r,0) * 1deg)) scale(var(--s,1));opacity:var(--o,1);z-index:var(--z,1);
+  transition:transform 1s var(--ease),opacity .8s var(--ease),filter .8s var(--ease),border-color .5s,box-shadow .7s}
+.cflow.dragging .product-card,.cflow .product-card.jump{transition:none}
+.cflow .product-card.side{filter:brightness(.5) saturate(.75);cursor:pointer}
+.cflow .product-card.side .product-body{pointer-events:none}
+.cflow .product-card.active{border-color:rgba(215,216,255,.14);box-shadow:0 44px 120px rgba(0,0,0,.6),0 0 0 1px rgba(215,216,255,.04)}
+.cflow .product-card.active:hover{border-color:rgba(215,216,255,.22)}
+.product-visual{height:500px}
+.pv-par{position:absolute;inset:0;transform:scale(1.1);transition:transform 1.4s var(--ease)}
+.cflow .product-card.active .pv-par{transform:none}
+.pv-par img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 45%;transition:transform .9s var(--ease),filter .6s,opacity .7s var(--ease)}
+.pv-par img.incoming{opacity:0;transform:scale(1.06)}
+.product-card.active:hover .pv-par img{transform:scale(1.045)}
+.product-visual:before{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:radial-gradient(circle at 50% 42%,rgba(var(--tint,215,216,255),.12),transparent 55%)}
+.product-visual:after{z-index:2}
+.car-ui{display:flex;align-items:center;gap:22px;margin-top:30px}
+.car-count{font-size:10px;letter-spacing:.22em;color:#6f7179;min-width:64px}
+.car-count b{color:#f2f2ef;font-weight:400}
+.car-name{font-size:10px;letter-spacing:.22em;text-transform:uppercase;color:#a8aab1;min-width:150px;transition:opacity .35s,transform .35s}
+.car-name.out{opacity:0;transform:translateY(5px)}
+.car-bar{flex:1;height:1px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.car-bar i{position:absolute;left:0;top:0;bottom:0;background:linear-gradient(90deg,var(--accent2),#fff);transition:transform .8s var(--ease)}
+.car-arrows{display:flex;gap:8px}
+.car-arrows .icon-btn{width:44px;height:44px}
+.card-tag{position:absolute;z-index:3;left:18px;top:16px;font-size:9px;letter-spacing:.2em;text-transform:uppercase;color:#a6a8b0}
+.swatches{gap:8px}
+.swatches button{width:14px;height:14px;border-radius:50%;border:1px solid rgba(255,255,255,.35);padding:0;cursor:pointer;position:relative;transition:transform .3s var(--ease)}
+.swatches button:after{content:"";position:absolute;inset:-5px;border-radius:50%;border:1px solid rgba(215,216,255,.0);transition:border-color .3s,inset .3s}
+.swatches button:hover{transform:scale(1.15)}
+.swatches button.on:after{border-color:rgba(215,216,255,.7);inset:-4px}
+.swatches .black{background:#090909}.swatches .silver{background:#d1d2d6}.swatches .blue{background:#202938}
+.pill.col{transition:opacity .3s}
+.car-ui{display:flex;align-items:center;gap:22px;margin-top:26px}
+.car-count{font-size:10px;letter-spacing:.22em;color:#6f7179;min-width:64px}
+.car-count b{color:#f2f2ef;font-weight:400}
+.car-bar{flex:1;height:1px;background:rgba(255,255,255,.1);position:relative;overflow:hidden}
+.car-bar i{position:absolute;left:0;top:0;bottom:0;width:40%;background:linear-gradient(90deg,var(--accent2),#fff);transition:transform .35s var(--ease),width .35s}
+.car-arrows{display:flex;gap:8px}
+.car-arrows .icon-btn{width:44px;height:44px}
+.icon-btn:disabled{opacity:.28;cursor:default;transform:none}
+
+/* ===================== IMAGE REVEALS ===================== */
+.rv-img{clip-path:inset(0 0 100% 0);scale:1.14;transition:clip-path 1.5s var(--ease-io),scale 1.8s var(--ease),transform 1s var(--ease),filter .6s}
+.reveal.visible .rv-img{clip-path:inset(0 0 0 0);scale:1}
+.feature-big img{opacity:.82;filter:brightness(.72)}
+.feature-small img{opacity:.8;filter:brightness(.7)}
+.feature-big:hover img,.feature-small:hover img{filter:brightness(.82)}
+.feature-small img{transition:transform 1s var(--ease),filter .6s,clip-path 1.5s var(--ease-io),scale 1.8s var(--ease)}
+.feature-small:hover img{transform:scale(1.045)}
+.story-image img{position:absolute;inset:0}
+.story-label span{transition:transform .6s var(--ease),letter-spacing .6s var(--ease)}
+.story-image:hover .story-label span:first-child{letter-spacing:.24em}
+.reveal{transition:opacity .9s var(--ease),transform .9s var(--ease),border-color .5s,box-shadow .6s}
+.checkout-panel.reveal{transition:opacity .9s var(--ease),transform .7s var(--ease),box-shadow .55s,border-color .4s}
+.feature-big:hover,.feature-small:hover,.story-image:hover{border-color:rgba(215,216,255,.16)}
+.spec b{font-variant-numeric:tabular-nums}
+.spec{position:relative}
+.spec:before{content:"";position:absolute;left:0;top:-1px;height:1px;width:0;background:var(--accent);transition:width 1.4s var(--ease) .3s}
+.spec-strip.visible .spec:before{width:36%}
+
+/* magnetic primary buttons */
+.btn{will-change:transform}
+.btn .arr{display:inline-block;transition:transform .35s var(--ease)}
+.btn:hover .arr{transform:translate(2px,-2px)}
+
+/* checkout summary swap */
+.summary-hero img{transition:opacity .45s,transform .8s,filter .6s}
+.summary-hero.swap img{opacity:0;filter:blur(8px) brightness(.5)}
+.summary-copy h3,.summary-copy p{transition:opacity .35s,transform .35s}
+.summary-hero.swap .summary-copy h3,.summary-hero.swap .summary-copy p{opacity:0;transform:translateY(8px)}
+.sum-row b,.place-order span{transition:opacity .3s}
+.flash-val{animation:flashVal .9s var(--ease)}
+@keyframes flashVal{0%{color:#fff;text-shadow:0 0 18px rgba(215,216,255,.7)}100%{text-shadow:none}}
+.place-order.done{background:#d7d8ff}
+
+.feature-small img[alt^='Listener']{object-position:70% 40%}
+.story-image img{object-position:55% 45%}
+@media(max-width:980px){
+ .navlinks{display:none}.hero-grid,.feature-grid,.checkout-grid{grid-template-columns:1fr}.stage{min-height:560px}.summary-panel{position:relative;top:auto}.grid-3{grid-template-columns:1fr}.story{grid-template-columns:1fr}.spec-strip{grid-template-columns:repeat(2,1fr)}.section-head{align-items:flex-start;flex-direction:column}
+}
+@media(max-width:600px){
+ .wrap{width:min(calc(100% - 24px),var(--max))}.hero-title{font-size:58px}.stage{min-height:430px}.orb{width:430px;height:430px}.r1{width:510px;height:510px}.r2{width:620px;height:620px}.section{padding:88px 0}.fields{grid-template-columns:1fr}.field.full{grid-column:auto}.mini-notes{grid-template-columns:1fr}.cta{padding:44px;align-items:flex-start;flex-direction:column}.footer-row{flex-direction:column}.summary-hero img{width:250px;right:-44px}
+}
+
+@media(max-width:980px){
+ .hero-tilt{width:min(470px,82%)}.stage-caption{display:none}.hero-ctrl{bottom:14px}
+ .car-name{display:none}
+}
+@media(max-width:600px){
+ .product-visual{height:360px}.hero-name{min-width:112px}.hero-ctrl{gap:10px}.hdot{width:22px}
+ .car-ui{gap:14px}
+}
+main{overflow-x:clip}
+
+/* ============ ADDED BY FLEXIFUNNELS MCP: gallery, films, reviews ============ */
+.gal{display:grid;grid-template-columns:repeat(4,1fr);gap:16px}
+.gshot{position:relative;margin:0;border:1px solid rgba(255,255,255,.08);border-radius:24px;overflow:hidden;background:#09090c;aspect-ratio:1/1}
+.gshot.wide{grid-column:1/-1;aspect-ratio:21/8}
+.gshot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:transform .9s var(--ease,cubic-bezier(.2,.8,.2,1))}
+.gshot:hover img{transform:scale(1.05)}
+.gshot:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,rgba(0,0,0,.76));pointer-events:none}
+.gshot .story-label{left:20px;right:20px;bottom:18px}
+.gshot.wide .story-label{left:28px;right:28px;bottom:24px}
+
+.vids{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.vid{display:flex;flex-direction:column;gap:16px}
+.vframe{position:relative;aspect-ratio:16/9;border:1px solid rgba(255,255,255,.08);border-radius:20px;overflow:hidden;background:#09090c;cursor:pointer}
+.vframe img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;filter:brightness(.82);transition:filter .6s,transform .9s,opacity .5s}
+.vfilm{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .55s;background:#09090c}
+.vframe.playing .vfilm{opacity:1}
+.vframe.playing img{opacity:0}
+.vframe:hover img{filter:brightness(.66);transform:scale(1.03)}
+.vframe.playing:after{opacity:0;transition:opacity .5s}
+.vframe:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.1),rgba(0,0,0,.6));pointer-events:none}
+.play{position:absolute;z-index:3;left:50%;top:50%;transform:translate(-50%,-50%);width:62px;height:62px;border-radius:50%;border:1px solid rgba(255,255,255,.34);
+  background:rgba(12,12,15,.46);backdrop-filter:blur(8px);color:#f2f2ef;display:grid;place-items:center;cursor:pointer;
+  transition:transform .45s cubic-bezier(.2,1.5,.4,1),background .35s,opacity .35s}
+.play svg{width:20px;height:20px;margin-left:3px}
+.play:before{content:"";position:absolute;inset:-1px;border-radius:50%;border:1px solid rgba(255,255,255,.3);opacity:0}
+.vframe:hover .play{transform:translate(-50%,-50%) scale(1.09);background:rgba(242,242,239,.14)}
+.vframe.playing .play{opacity:0;pointer-events:none}
+.vframe.playing:before{content:"";position:absolute;z-index:3;left:18px;top:16px;width:7px;height:7px;border-radius:50%;background:#ff4d4d;box-shadow:0 0 0 4px rgba(255,77,77,.22);animation:vpulse 1.6s infinite}
+@keyframes vpulse{50%{opacity:.35}}
+.vtime{position:absolute;z-index:3;right:14px;bottom:13px;padding:4px 8px;border-radius:6px;background:rgba(8,8,10,.72);backdrop-filter:blur(6px);
+  font-size:10px;letter-spacing:.14em;color:#d8d9de;font-variant-numeric:tabular-nums}
+.vbar{position:absolute;z-index:3;left:0;right:0;bottom:0;height:3px;background:rgba(255,255,255,.14);opacity:0;transition:opacity .4s}
+.vbar b{display:block;height:100%;width:0;background:#f2f2ef}
+.vframe.playing .vbar{opacity:1}
+.vmeta h3{font-size:18px;font-weight:500;margin:8px 0 6px;letter-spacing:-.01em}
+.vmeta p{color:#85878f;line-height:1.65;font-size:12.5px;margin:0}
+
+.rsum{text-align:right;flex:none}
+.rstars{color:#E8B341;letter-spacing:.18em;font-size:14px}
+.rstars.sm{font-size:12px;letter-spacing:.16em}
+.rsum b{display:block;font:400 42px/1 Georgia,serif;margin-top:8px}
+.rsum span{display:block;margin-top:6px;color:#8e9098;font-size:11px;letter-spacing:.06em}
+.rsum em{font-style:normal;font-variant-numeric:tabular-nums}
+.tst{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.tcard{padding:28px 26px 24px;display:flex;flex-direction:column}
+.tcard p{margin:16px 0 22px;font:400 20px/1.42 Georgia,serif;color:#e4e5e9;letter-spacing:-.015em}
+.tfoot{display:flex;align-items:center;gap:12px;margin-top:auto;padding-top:18px;border-top:1px solid rgba(255,255,255,.08)}
+.tfoot img{width:42px;height:42px;border-radius:50%;object-fit:cover;flex:none;background:#15151a}
+.tfoot b{display:block;font-size:13px;font-weight:500}
+.tfoot small{display:block;margin-top:3px;color:#7a7c84;font-size:10px;letter-spacing:.12em;text-transform:uppercase}
+.vchip{margin-left:auto;display:flex;align-items:center;gap:5px;padding:5px 9px;border-radius:999px;border:1px solid rgba(110,231,170,.28);
+  background:rgba(34,197,94,.1);color:#7fe3ab;font-size:9px;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.vchip:before{content:"";width:5px;height:5px;border-radius:50%;background:#4ade80}
+
+@media (max-width:900px){
+  .gal{grid-template-columns:repeat(2,1fr)}
+  .gshot.wide{aspect-ratio:16/9}
+  .vids,.tst{grid-template-columns:1fr}
+  .rsum{text-align:left}
+}
+</style>
+</head>
+<body>
+<div class="noise"></div><div class="progress" id="progress"></div>
+
+<nav class="nav" id="nav">
+ <div class="wrap nav-inner">
+  <a class="brand" href="#top">AURIX</a>
+  <div class="navlinks" id="navlinks">
+   <a href="#collection">Collection</a><a href="#engineering">Engineering</a><a href="#story">Visual Story</a><a href="#checkout">Checkout</a>
+  </div>
+  <div class="nav-actions">
+   <button class="icon-btn" aria-label="Search"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></svg></button>
+   <button class="icon-btn" aria-label="Bag" id="bagBtn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><path d="M5.5 8h13l-1 13h-11z"/><path d="M9 8V6.5a3 3 0 0 1 6 0V8"/></svg><span class="bag-count" id="bagCount">0</span></button>
+  </div>
+ </div>
+</nav>
+
+<main id="top">
+<section class="hero">
+ <div class="wrap hero-grid">
+  <div class="hero-copy reveal">
+   <div class="eyebrow">Nocturne / MMXXVI</div>
+   <h1 class="hero-title split" id="heroTitle">AURIX <em>Nocturne</em></h1>
+   <p class="hero-sub">Flagship wireless headphones. Engineered to remove the world — with adaptive noise cancellation, studio-grade drivers, and a silhouette designed around silence.</p>
+   <div class="hero-actions"><a class="btn primary magnet" href="#collection">Explore collection <span class="arr">↗</span></a><a class="btn magnet" href="#engineering">View engineering <span class="arr">↓</span></a></div>
+   <div class="hero-meta"><div>Battery<span>42 hours</span></div><div>ANC<span>Adaptive</span></div><div>Driver<span>40 mm</span></div></div>
+  </div>
+  <div class="stage" id="stage">
+   <div class="orb"></div><div class="ring r1"></div><div class="ring r2"></div>
+   <div class="hero-tilt" id="heroTilt"><div class="hero-float" id="heroSlides"></div></div>
+   <div class="hero-sheen"></div>
+   <div class="stage-caption" id="heroCaption">Obsidian / adaptive ANC / wireless</div>
+   <div class="hero-ctrl">
+    <button class="icon-btn" id="heroPrev" aria-label="Previous colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>
+    <div class="hdots" id="heroDots"></div>
+    <div class="hero-name" id="heroName">Obsidian Black<small>01 / 03</small></div>
+    <button class="icon-btn" id="heroNext" aria-label="Next colour"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="collection">
+ <div class="wrap">
+  <div class="section-head reveal">
+   <div><div class="eyebrow">The collection</div><h2 class="section-title split">Quiet, in three forms.</h2></div>
+   <p class="section-copy">A focused line-up built around the same AURIX design language: deep blacks, restrained controls, premium materials, and an interface that stays out of your way.</p>
+  </div>
+
+  <div class="cflow reveal" id="track">
+   <article class="card product-card" data-product="Nocturne One" data-price="34999" data-color="Obsidian Black" data-image="assets/headphones/85443fdfc4.webp">
+    <div class="product-visual"><span class="card-tag">01 / Flagship</span><div class="pv-par"><img src="assets/headphones/85443fdfc4.webp" alt="AURIX Nocturne One in Obsidian Black" loading="lazy"></div></div>
+    <div class="product-body">
+     <div class="product-line"><div class="product-name">Nocturne One</div><div class="price">₹34,999</div></div>
+     <p class="product-desc">40 mm drivers, adaptive ANC, spatial audio and a 42-hour battery.</p>
+     <div class="pill-row"><span class="pill">Flagship</span><span class="pill col">Obsidian</span></div>
+     <div class="card-buy"><div class="swatches"><button class="black on" data-c="black" aria-label="Obsidian Black"></button><button class="silver" data-c="silver" aria-label="Moonlight Silver"></button><button class="blue" data-c="blue" aria-label="Midnight Blue"></button></div><button class="btn small primary choose">Buy now <span class="arr">↗</span></button></div>
+    </div>
+   </article>
+
+   <article class="card product-card" data-product="Nocturne Silver" data-price="36999" data-color="Moonlight Silver" data-image="assets/headphones/865f7c9ffd.webp">
+    <div class="product-visual"><span class="card-tag">02 / Aluminium</span><div class="pv-par"><img src="assets/headphones/865f7c9ffd.webp" alt="AURIX Nocturne Silver in Moonlight Silver" loading="lazy"></div></div>
+    <div class="product-body">
+     <div class="product-line"><div class="product-name">Nocturne Silver</div><div class="price">₹36,999</div></div>
+     <p class="product-desc">Polished aluminium finish with tactile controls and the same acoustic platform.</p>
+     <div class="pill-row"><span class="pill">Aluminium</span><span class="pill col">Silver</span></div>
+     <div class="card-buy"><div class="swatches"><button class="silver on" data-c="silver" aria-label="Moonlight Silver"></button><button class="black" data-c="black" aria-label="Obsidian Black"></button></div><button class="btn small primary choose">Buy now <span class="arr">↗</span></button></div>
+    </div>
+   </article>
+
+   <article class="card product-card" data-product="Nocturne Air" data-price="24999" data-color="Midnight Blue" data-image="assets/headphones/2afde31a4a.webp">
+    <div class="product-visual"><span class="card-tag">03 / Lightweight</span><div class="pv-par"><img src="assets/headphones/2afde31a4a.webp" alt="AURIX Nocturne Air in Midnight Blue" loading="lazy"></div></div>
+    <div class="product-body">
+     <div class="product-line"><div class="product-name">Nocturne Air</div><div class="price">₹24,999</div></div>
+     <p class="product-desc">Lighter form, transparency mode, 32-hour battery and the same signature tuning.</p>
+     <div class="pill-row"><span class="pill">Lightweight</span><span class="pill col">Midnight</span></div>
+     <div class="card-buy"><div class="swatches"><button class="blue on" data-c="blue" aria-label="Midnight Blue"></button><button class="black" data-c="black" aria-label="Obsidian Black"></button></div><button class="btn small primary choose">Buy now <span class="arr">↗</span></button></div>
+    </div>
+   </article>
+  </div>
+  <div class="car-ui reveal">
+   <div class="car-count" id="carCount"><b>01</b> / 03</div><div class="car-name" id="carName">Nocturne One</div>
+   <div class="car-bar"><i id="carBar"></i></div>
+   <div class="car-arrows"><button class="icon-btn" id="carPrev" aria-label="Previous"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><button class="icon-btn" id="carNext" aria-label="Next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+  </div>
+
+  <div class="spec-strip reveal" id="specs">
+   <div class="spec"><b data-count="42" data-suf="h">42h</b><span>Battery</span></div><div class="spec"><b data-count="40" data-suf="mm">40mm</b><span>Driver</span></div><div class="spec"><b data-count="24" data-suf="-bit">24-bit</b><span>Wireless audio</span></div><div class="spec"><b data-count="1.8" data-dec="1" data-suf="ms">1.8ms</b><span>Low-latency mode</span></div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="engineering">
+ <div class="wrap">
+  <div class="section-head reveal">
+   <div><div class="eyebrow">Designed beneath the surface</div><h2 class="section-title split">Less noise.<br>More detail.</h2></div>
+   <p class="section-copy">Every visible surface has a technical reason behind it. Dense information where it matters, quiet space everywhere else.</p>
+  </div>
+  <div class="feature-grid">
+   <article class="card feature-big reveal"><img class="rv-img" src="assets/headphones/b867f1f4bd.webp" alt="AURIX 40 mm titanium driver, exploded view" loading="lazy"><span class="num">01 / ACOUSTICS</span><h3 class="feature-title split">40 mm<br>titanium drivers.</h3><p class="feature-copy">Low distortion at high volume, fast transient response, and a tuned profile that keeps vocals forward without flattening the low end.</p></article>
+   <div class="side-stack">
+    <article class="card feature-small reveal"><img class="rv-img" src="assets/headphones/6acd3bfccf.webp" alt="Listener wearing AURIX with adaptive noise cancellation" loading="lazy"><div class="eyebrow">02 / QuietCore</div><h3>Adaptive ANC</h3><p>Three microphones per side continuously read the room and shape the cancellation curve in real time.</p></article>
+    <article class="card feature-small reveal"><img class="rv-img" src="assets/headphones/f0581cebc3.webp" alt="AURIX aluminium hinge and headband detail" loading="lazy"><div class="eyebrow">03 / Frame</div><h3>Aluminium + memory foam</h3><p>A rigid inner frame paired with pressure-balanced cushions for long listening sessions.</p></article>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="story">
+ <div class="wrap">
+  <div class="section-head reveal">
+   <div><div class="eyebrow">Material / motion / silence</div><h2 class="section-title split">See what<br>you don't hear.</h2></div>
+   <p class="section-copy">Product photography carries the experience between the technical modules, making the storefront feel like a real premium product launch.</p>
+  </div>
+  <div class="story">
+   <article class="story-image reveal"><img class="rv-img" src="assets/headphones/aa3019c4b2.webp" alt="AURIX ear cup controls close-up" loading="lazy"><div class="story-label"><span>Seamless controls</span><span>At your fingertips</span></div></article>
+   <div class="story-right">
+    <article class="story-image small reveal"><img class="rv-img" src="assets/headphones/2ca52f6b2e.webp" alt="AURIX ultra-soft memory foam cushion" loading="lazy"><div class="story-label"><span>Ultra-soft cushions</span><span>All-day comfort</span></div></article>
+    <article class="story-image small reveal"><img class="rv-img" src="assets/headphones/17968013d0.webp" alt="AURIX folded in its travel case" loading="lazy"><div class="story-label"><span>Fold. Pack. Go.</span><span>Music travels with you</span></div></article>
+   </div>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="gallery">
+ <div class="wrap">
+  <div class="section-head reveal">
+   <div><div class="eyebrow">In the world / gallery</div><h2 class="section-title split">Nocturne,<br>in daily life.</h2></div>
+   <p class="section-copy">Shot on location over a week — on desks, on planes and on the street — so you can see the finish, the scale and the way it actually wears.</p>
+  </div>
+  <div class="gal">
+   <figure class="gshot wide reveal"><img class="rv-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_96110ad8-d814-4775-8631-4d764f9a74df_min.webp" onerror="this.onerror=null;this.src='https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_96110ad8-d814-4775-8631-4d764f9a74df.png'" alt="Listening in a concrete studio" loading="lazy" decoding="async"><figcaption class="story-label"><span>The listening room</span><span>Nocturne One / Obsidian</span></figcaption></figure>
+   <figure class="gshot reveal"><img class="rv-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_3678814f-d85b-40ec-860b-0e816365fcb7_min.webp" onerror="this.onerror=null;this.src='https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_3678814f-d85b-40ec-860b-0e816365fcb7.png'" alt="Nocturne on a desk at night" loading="lazy" decoding="async"><figcaption class="story-label"><span>Desk, 11pm</span><span>01</span></figcaption></figure>
+   <figure class="gshot reveal"><img class="rv-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_a9349506-699f-40e6-a9e9-8be01bd72596_min.webp" onerror="this.onerror=null;this.src='https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_a9349506-699f-40e6-a9e9-8be01bd72596.png'" alt="Ear cushion and hinge detail" loading="lazy" decoding="async"><figcaption class="story-label"><span>Cushion detail</span><span>02</span></figcaption></figure>
+   <figure class="gshot reveal"><img class="rv-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_f85e2b5c-3dcb-4e15-b904-f6a78bb01134_min.webp" onerror="this.onerror=null;this.src='https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_f85e2b5c-3dcb-4e15-b904-f6a78bb01134.png'" alt="Folded into its travel case" loading="lazy" decoding="async"><figcaption class="story-label"><span>Seat 14A</span><span>03</span></figcaption></figure>
+   <figure class="gshot reveal"><img class="rv-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012708_72f4c888-91ec-436b-b21d-d7ecd0ace5ac_min.webp" onerror="this.onerror=null;this.src='https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012708_72f4c888-91ec-436b-b21d-d7ecd0ace5ac.png'" alt="What is in the box" loading="lazy" decoding="async"><figcaption class="story-label"><span>In the box</span><span>04</span></figcaption></figure>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="videos">
+ <div class="wrap">
+  <div class="section-head reveal">
+   <div><div class="eyebrow">Watch / film</div><h2 class="section-title split">See it<br>in motion.</h2></div>
+   <p class="section-copy">Three short films instead of a spec sheet: what arrives in the box, what the cancellation feels like on a live street, and how it holds up in a studio.</p>
+  </div>
+  <div class="vids" id="vids">
+   <article class="vid reveal" >
+    <div class="vframe"><img class="rv-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_9bf3c866-268c-44c2-9476-18f9b6eb2792_min.webp" onerror="this.onerror=null;this.src='https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_9bf3c866-268c-44c2-9476-18f9b6eb2792.png'" alt="Unboxing film" loading="lazy" decoding="async">
+     <video class="vfilm" src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_015811_78815630-2e83-4021-a99d-dc165cfdd2cd.mp4" preload="metadata" playsinline muted></video>
+     <button class="play" aria-label="Play film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2 19 12 8 18.8z"/></svg></button>
+     <span class="vtime">0:06</span><i class="vbar"><b></b></i></div>
+    <div class="vmeta"><div class="eyebrow">Film 01</div><h3>Unboxing the Nocturne</h3><p>The case, the cable and the card, lifted out in one uncut take.</p></div>
+   </article>
+   <article class="vid reveal" >
+    <div class="vframe"><img class="rv-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_82d34410-cfc0-484a-ad5a-7c3aaf91f12f_min.webp" onerror="this.onerror=null;this.src='https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_82d34410-cfc0-484a-ad5a-7c3aaf91f12f.png'" alt="Noise cancellation film" loading="lazy" decoding="async">
+     <video class="vfilm" src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_015805_59657fa1-95be-492d-9ab4-584b5ae43a76.mp4" preload="metadata" playsinline muted></video>
+     <button class="play" aria-label="Play film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2 19 12 8 18.8z"/></svg></button>
+     <span class="vtime">0:06</span><i class="vbar"><b></b></i></div>
+    <div class="vmeta"><div class="eyebrow">Film 02</div><h3>QuietCore on a live street</h3><p>Shot on Linking Road at 7pm — the street moves, he doesn’t.</p></div>
+   </article>
+   <article class="vid reveal" >
+    <div class="vframe"><img class="rv-img" src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_2c8476df-6649-4a12-bb92-eef77fc95952_min.webp" onerror="this.onerror=null;this.src='https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_2c8476df-6649-4a12-bb92-eef77fc95952.png'" alt="Studio session film" loading="lazy" decoding="async">
+     <video class="vfilm" src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_015805_006b5824-dd6b-4b44-9b03-ffc7802e78c2.mp4" preload="metadata" playsinline muted></video>
+     <button class="play" aria-label="Play film"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.2 19 12 8 18.8z"/></svg></button>
+     <span class="vtime">0:06</span><i class="vbar"><b></b></i></div>
+    <div class="vmeta"><div class="eyebrow">Film 03</div><h3>A mix engineer's week</h3><p>Hanging on the stand between takes, mid-session.</p></div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="section" id="reviews">
+ <div class="wrap">
+  <div class="section-head reveal">
+   <div><div class="eyebrow">Owners / reviews</div><h2 class="section-title split">What people say<br>after a week.</h2></div>
+   <div class="rsum"><div class="rstars">★★★★★</div><b>4.9</b><span>out of 5 · <em data-count="2184" data-loc="1">0</em> verified reviews</span></div>
+  </div>
+  <div class="tst">
+   <article class="card tcard reveal">
+    <div class="rstars sm">★★★★★</div>
+    <p>“I mix on these now. The low end is honest, and after four hours my ears aren't asking for a break.”</p>
+    <div class="tfoot"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_29256103-9f5a-4cd8-a182-90853bc8c512_min.webp" onerror="this.onerror=null;this.src='https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_29256103-9f5a-4cd8-a182-90853bc8c512.png'" alt="" loading="lazy" decoding="async"><div><b>Ananya Raghunath</b><small>Music producer · Mumbai</small></div><span class="vchip">Verified</span></div>
+   </article>
+   <article class="card tcard reveal">
+    <div class="rstars sm">★★★★★</div>
+    <p>“Open-plan office, nine hours a day. The cancellation is the first one I've stopped noticing, which is the point.”</p>
+    <div class="tfoot"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_fcf40d9b-2f21-4688-9c9d-ef506b093725_min.webp" onerror="this.onerror=null;this.src='https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012707_fcf40d9b-2f21-4688-9c9d-ef506b093725.png'" alt="" loading="lazy" decoding="async"><div><b>Rohit Kamath</b><small>Architect · Bengaluru</small></div><span class="vchip">Verified</span></div>
+   </article>
+   <article class="card tcard reveal">
+    <div class="rstars sm">★★★★★</div>
+    <p>“Delhi to Lisbon on one charge, and it folds into the case small enough to live in my carry-on.”</p>
+    <div class="tfoot"><img src="https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012708_5e0da8c1-3c55-4e5e-88e8-f5cec6ca273b_min.webp" onerror="this.onerror=null;this.src='https://d8j0ntlcm91z4.cloudfront.net/user_35nWniOEPxIgjyBSTtSY1HUqWkS/hf_20260926_012708_5e0da8c1-3c55-4e5e-88e8-f5cec6ca273b.png'" alt="" loading="lazy" decoding="async"><div><b>Meera Saldanha</b><small>Travel writer · Goa</small></div><span class="vchip">Verified</span></div>
+   </article>
+  </div>
+ </div>
+</section>
+
+<section class="section">
+ <div class="wrap">
+  <div class="card quote reveal"><div class="eyebrow">AURIX signal</div><p class="split">“The room gets quieter before the music even starts.”</p><small>Adaptive listening system / Nocturne</small></div>
+  <div class="cta reveal"><div><div class="eyebrow">Nocturne / MMXXVI</div><h2 class="split">Make the world<br>disappear.</h2></div><a href="#checkout" class="btn primary magnet">Shop Nocturne <span class="arr">↗</span></a></div>
+ </div>
+</section>
+
+<section class="section checkout" id="checkout">
+ <div class="wrap">
+  <div class="section-head reveal">
+   <div><div class="eyebrow">Nocturne / purchase</div><h2 class="section-title split">Complete your <em style="font-family:Georgia,serif;color:#b7b9c2">order.</em></h2></div>
+   <div class="eyebrow">Secure checkout / SSL</div>
+  </div>
+
+  <div class="checkout-grid">
+   <section class="checkout-panel reveal">
+    <div class="form-section">
+     <div class="section-head2"><strong>Contact information</strong><div class="section-num">01</div></div>
+     <div class="fields">
+      <div class="field full"><label for="email">Email address</label><input id="email" type="email" placeholder="you@example.com"></div>
+      <div class="field"><label for="first">First name</label><input id="first" type="text" placeholder="First name"></div>
+      <div class="field"><label for="last">Last name</label><input id="last" type="text" placeholder="Last name"></div>
+      <div class="field full"><label for="phone">Phone</label><input id="phone" type="tel" placeholder="+91 00000 00000"></div>
+     </div>
+    </div>
+    <div class="form-section">
+     <div class="section-head2"><strong>Delivery address</strong><div class="section-num">02</div></div>
+     <div class="fields">
+      <div class="field full"><label for="address">Address</label><input id="address" type="text" placeholder="Street address"></div>
+      <div class="field"><label for="city">City</label><input id="city" type="text" placeholder="City"></div>
+      <div class="field"><label for="state">State</label><select id="state"><option value="">Select state</option><option>Uttar Pradesh</option><option>Delhi</option><option>Uttarakhand</option><option>Maharashtra</option><option>Karnataka</option><option>Tamil Nadu</option><option>Other</option></select></div>
+      <div class="field"><label for="pin">PIN code</label><input id="pin" inputmode="numeric" placeholder="000000"></div>
+      <div class="field"><label for="country">Country</label><select id="country"><option>India</option></select></div>
+     </div>
+    </div>
+    <div class="form-section">
+     <div class="section-head2"><strong>Payment method</strong><div class="section-num">03</div></div>
+     <div class="payment-methods">
+      <div class="payment selected" data-method="Card"><div class="radio"></div><div class="payment-icon">▣</div><div class="payment-copy"><strong>Card</strong><span>Visa, Mastercard, RuPay</span></div></div>
+      <div class="payment" data-method="UPI"><div class="radio"></div><div class="payment-icon">UPI</div><div class="payment-copy"><strong>UPI</strong><span>Google Pay, PhonePe, other UPI apps</span></div></div>
+      <div class="payment" data-method="COD"><div class="radio"></div><div class="payment-icon">₹</div><div class="payment-copy"><strong>Cash on delivery</strong><span>Available on eligible orders</span></div></div>
+     </div>
+     <div class="fields" id="cardFields" style="margin-top:14px">
+      <div class="field full"><label for="card">Card number</label><input id="card" inputmode="numeric" placeholder="0000 0000 0000 0000"></div>
+      <div class="field"><label for="expiry">Expiry</label><input id="expiry" placeholder="MM / YY"></div>
+      <div class="field"><label for="cvv">CVV</label><input id="cvv" inputmode="numeric" placeholder="•••"></div>
+     </div>
+    </div>
+   </section>
+
+   <aside class="checkout-panel summary-panel reveal">
+    <div class="summary-hero" id="summaryHero"><div class="summary-copy"><small>Your selection</small><h3 id="summaryName">Nocturne One</h3><p id="summaryColor">Obsidian Black · 1 unit</p></div><img id="summaryImage" src="assets/headphones/85443fdfc4.webp" alt="Selected AURIX headphone"></div>
+    <div class="summary-body">
+     <div class="sum-row"><span>Headphones</span><b id="summaryPrice">₹34,999</b></div>
+     <div class="sum-row"><span>Shipping</span><b>Free</b></div>
+     <div class="sum-row"><span>Taxes</span><b>Included</b></div>
+     <div class="sum-row total"><span>Total</span><b id="summaryTotal">₹34,999</b></div>
+     <div class="note">This is a front-end demo. No real payment is processed and no order is submitted.</div>
+     <div class="mini-notes"><div class="mini-note"><b>Free shipping</b><span>Tracked delivery across India.</span></div><div class="mini-note"><b>2 year cover</b><span>Limited AURIX warranty included.</span></div><div class="mini-note"><b>30 day return</b><span>Unused products can be returned.</span></div></div>
+     <div class="terms"><input type="checkbox" id="terms"><label for="terms">I agree to the order terms, return policy and warranty conditions.</label></div>
+     <button class="place-order" id="placeOrder"><span>Place order · ₹34,999</span></button>
+     <a class="back" href="#collection">← Back to collection</a>
+    </div>
+   </aside>
+  </div>
+ </div>
+</section>
+</main>
+
+<footer><div class="wrap footer-row"><div>© <span id="year"></span> AURIX Audio</div><div>Built for the quiet hours.</div></div></footer>
+<div class="toast" id="toast">Demo checkout — no payment was submitted.</div>
+
+<script>
+
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const COLORS = {
+  black:  { name:'Obsidian Black',   short:'Obsidian', caption:'Obsidian / adaptive ANC / wireless', img:'assets/headphones/85443fdfc4.webp',  tint:'215,216,255' },
+  silver: { name:'Moonlight Silver', short:'Silver',   caption:'Moonlight / polished aluminium',     img:'assets/headphones/865f7c9ffd.webp', tint:'236,226,210' },
+  blue:   { name:'Midnight Blue',    short:'Midnight', caption:'Midnight / lightweight / 32h',       img:'assets/headphones/2afde31a4a.webp',   tint:'150,176,255' }
+};
+function money(n){return '₹'+Number(n).toLocaleString('en-IN')}
+
+/* ---------- word-by-word title reveals ---------- */
+function splitWords(el){
+  let i = 0;
+  const walk = node => [...node.childNodes].forEach(n => {
+    if (n.nodeType === 3) {
+      const frag = document.createDocumentFragment();
+      n.textContent.split(/(\s+)/).forEach(part => {
+        if (!part) return;
+        if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(' ')); return; }
+        const w = document.createElement('span'); w.className = 'w';
+        const inner = document.createElement('span'); inner.textContent = part; inner.style.transitionDelay = (i++ * 70) + 'ms';
+        w.appendChild(inner); frag.appendChild(w);
+      });
+      n.replaceWith(frag);
+    } else if (n.nodeType === 1 && n.tagName !== 'BR') walk(n);
+  });
+  walk(el);
+}
+$$('.split').forEach(splitWords);
+
+/* ---------- hero colourway carousel ---------- */
+const stage = $('#stage'), slidesEl = $('#heroSlides'), dotsEl = $('#heroDots');
+const ORDER = ['black', 'silver', 'blue'], DUR = 6000;
+let hi = 0, dir = 1, busy = false;
+ORDER.forEach((k, i) => {
+  const f = document.createElement('figure'); f.className = 'hero-slide' + (i === 0 ? ' is-active' : '');
+  f.innerHTML = `<img src="${COLORS[k].img}" alt="AURIX Nocturne in ${COLORS[k].name}"${i ? ' loading="lazy"' : ''}>`;
+  slidesEl.appendChild(f);
+  const d = document.createElement('button'); d.className = 'hdot'; d.setAttribute('aria-label', COLORS[k].name); d.innerHTML = '<i></i>';
+  d.addEventListener('click', () => goHero(i, i > hi ? 1 : -1)); dotsEl.appendChild(d);
+});
+const slides = [...slidesEl.children], dots = [...dotsEl.children];
+stage.style.setProperty('--dur', DUR + 'ms');
+function syncDots(){
+  dots.forEach((d, i) => { d.classList.remove('on'); d.classList.toggle('done', i < hi); });
+  void dotsEl.offsetWidth; dots[hi].classList.add('on');
+}
+function goHero(n, d = 1){
+  n = (n + slides.length) % slides.length;
+  if (n === hi || busy) return;
+  busy = true; setTimeout(() => busy = false, 700);
+  const prev = slides[hi], next = slides[n];
+  slides.forEach(s => s.style.setProperty('--d', d));
+  prev.classList.remove('is-active'); prev.classList.add('is-leaving');
+  next.classList.remove('is-leaving');
+  // start the incoming slide from the side we are travelling towards
+  next.style.transition = 'none'; next.classList.remove('is-active'); void next.offsetWidth; next.style.transition = '';
+  next.classList.add('is-active');
+  setTimeout(() => prev.classList.remove('is-leaving'), 1400);
+  hi = n; const c = COLORS[ORDER[n]];
+  stage.style.setProperty('--tint', c.tint);
+  stage.classList.remove('flash'); void stage.offsetWidth; stage.classList.add('flash');
+  const cap = $('#heroCaption'), name = $('#heroName');
+  cap.classList.add('out'); name.classList.add('out');
+  setTimeout(() => { cap.textContent = c.caption; name.innerHTML = `${c.name}<small>0${n + 1} / 0${slides.length}</small>`; cap.classList.remove('out'); name.classList.remove('out'); }, 380);
+  syncDots();
+}
+dotsEl.addEventListener('animationend', e => { if (e.target.parentElement.classList.contains('on')) goHero(hi + 1, 1); });
+$('#heroNext').addEventListener('click', () => goHero(hi + 1, 1));
+$('#heroPrev').addEventListener('click', () => goHero(hi - 1, -1));
+stage.addEventListener('mouseenter', () => stage.classList.add('paused'));
+stage.addEventListener('mouseleave', () => { stage.classList.remove('paused'); $('#heroTilt').style.transform = ''; });
+// swipe on touch / drag
+let sx = null;
+stage.addEventListener('pointerdown', e => { sx = e.clientX; });
+addEventListener('pointerup', e => { if (sx === null) return; const dx = e.clientX - sx; sx = null; if (Math.abs(dx) > 50) goHero(hi + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); });
+// gentle 3D tilt that follows the pointer
+if (!REDUCED) stage.addEventListener('pointermove', e => {
+  if (e.pointerType !== 'mouse') return;
+  const r = stage.getBoundingClientRect(), x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+  $('#heroTilt').style.transform = `perspective(1200px) rotateY(${x * 10}deg) rotateX(${-y * 8}deg) translate3d(${x * 16}px,${y * 12}px,0)`;
+});
+syncDots();
+// pause autoplay when the hero is off screen
+new IntersectionObserver(([e]) => stage.classList.toggle('paused', !e.isIntersecting), { threshold: .2 }).observe(stage);
+
+/* ---------- collection carousel: centre-stage coverflow, loops, drag / swipe / arrows / keys ---------- */
+const track = $('#track'), cards = [...track.children], N = cards.length;
+let ci = 0, dragDx = 0, lastRel = cards.map((_, i) => i);
+function layoutFlow(){
+  const W = track.clientWidth, cw = Math.min(540, W * (W < 700 ? .84 : .42));
+  track.style.setProperty('--cw', cw + 'px');
+  track._gap = cw * (W < 700 ? .93 : .8);
+  track.style.setProperty('--h', Math.max(...cards.map(c => c.offsetHeight)) + 8 + 'px');
+  renderFlow();
+}
+function renderFlow(){
+  const X = track._gap || 430, shift = dragDx / X;
+  cards.forEach((c, i) => {
+    let rel = ((i - ci) % N + N) % N; if (rel > N / 2) rel -= N;   // -1, 0, 1 around the active card
+    const r = rel + shift, a = Math.min(1.6, Math.abs(r));
+    // a card that wraps from one side to the other jumps without animating
+    if (Math.abs(rel - lastRel[i]) > 1 && !dragDx) { c.classList.add('jump'); requestAnimationFrame(() => requestAnimationFrame(() => c.classList.remove('jump'))); }
+    lastRel[i] = rel;
+    c.style.setProperty('--x', (r * X).toFixed(1));
+    c.style.setProperty('--r', (-r * 9).toFixed(2));
+    c.style.setProperty('--s', (1 - .13 * Math.min(1, a)).toFixed(3));
+    c.style.setProperty('--o', (a <= 1 ? 1 - .25 * a : Math.max(0, .75 - (a - 1) * 1.6)).toFixed(3));
+    c.style.setProperty('--z', 10 - Math.round(a * 3));
+    c.classList.toggle('active', rel === 0); c.classList.toggle('side', rel !== 0);
+  });
+  $('#carBar').style.width = (100 / N) + '%';
+  $('#carBar').style.transform = `translateX(${ci * 100}%)`;
+  $('#carCount').innerHTML = `<b>0${ci + 1}</b> / 0${N}`;
+}
+function goFlow(n){
+  ci = ((n % N) + N) % N;
+  const nm = $('#carName'); nm.classList.add('out');
+  setTimeout(() => { nm.textContent = cards[ci].dataset.product + ' · ' + cards[ci].dataset.color; nm.classList.remove('out'); }, 300);
+  renderFlow();
+}
+$('#carPrev').addEventListener('click', () => goFlow(ci - 1));
+$('#carNext').addEventListener('click', () => goFlow(ci + 1));
+cards.forEach((c, i) => c.addEventListener('click', e => { if (c.classList.contains('side') && !track._moved) { e.preventDefault(); goFlow(i); } }));
+let fx = null;
+track.addEventListener('pointerdown', e => {
+  if (e.target.closest('.active button')) return;
+  fx = { x: e.clientX, y: e.clientY, t: performance.now() }; track._moved = false;
+});
+addEventListener('pointermove', e => {
+  if (!fx) return;
+  const dx = e.clientX - fx.x;
+  if (!track._moved && Math.abs(dx) < 6) return;
+  if (!track._moved && Math.abs(e.clientY - fx.y) > Math.abs(dx)) { fx = null; return; }  // vertical scroll wins
+  track._moved = true; track.classList.add('dragging');
+  dragDx = Math.max(-track._gap * 1.1, Math.min(track._gap * 1.1, dx)); renderFlow();
+});
+addEventListener('pointerup', () => {
+  if (!fx) return;
+  const v = dragDx / Math.max(1, performance.now() - fx.t); fx = null;
+  track.classList.remove('dragging');
+  const d = dragDx; dragDx = 0;
+  if (d < -track._gap * .22 || v < -.45) goFlow(ci + 1); else if (d > track._gap * .22 || v > .45) goFlow(ci - 1); else renderFlow();
+  setTimeout(() => track._moved = false, 50);
+});
+addEventListener('keydown', e => {
+  const r = track.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight || /INPUT|SELECT|TEXTAREA/.test(document.activeElement.tagName)) return;
+  if (e.key === 'ArrowRight') goFlow(ci + 1); if (e.key === 'ArrowLeft') goFlow(ci - 1);
+});
+addEventListener('resize', layoutFlow);
+// swatches swap the colourway with a soft cross-fade
+cards.forEach(card => card.querySelectorAll('.swatches button').forEach(b => b.addEventListener('click', () => {
+  const c = COLORS[b.dataset.c]; if (b.classList.contains('on')) return;
+  card.querySelectorAll('.swatches button').forEach(x => x.classList.toggle('on', x === b));
+  card.dataset.color = c.name; card.dataset.image = c.img;
+  card.querySelector('.pill.col').textContent = c.short;
+  card.style.setProperty('--tint', c.tint);
+  const par = card.querySelector('.pv-par'), old = par.querySelector('img'), img = new Image();
+  img.alt = old.alt.replace(/in .+$/, 'in ' + c.name); img.className = 'incoming';
+  img.onload = () => { par.appendChild(img); requestAnimationFrame(() => requestAnimationFrame(() => img.classList.remove('incoming'))); setTimeout(() => old.remove(), 750); };
+  img.src = c.img;
+})));
+
+/* ---------- checkout ---------- */
+const summaryHero = $('#summaryHero'), orderButton = $('#placeOrder'), toast = $('#toast'), cardFields = $('#cardFields');
+let bag = 0;
+function showToast(t){ toast.textContent = t; toast.classList.remove('show'); void toast.offsetWidth; toast.classList.add('show'); clearTimeout(window.__toast); window.__toast = setTimeout(() => toast.classList.remove('show'), 3200); }
+function selectProduct(card, scroll = true){
+  const { product: name, price, color, image } = card.dataset;
+  summaryHero.classList.add('swap');
+  setTimeout(() => {
+    $('#summaryName').textContent = name; $('#summaryColor').textContent = color + ' · 1 unit';
+    $('#summaryImage').src = image;
+    ['#summaryPrice', '#summaryTotal'].forEach(s => { const el = $(s); el.textContent = money(price); el.classList.remove('flash-val'); void el.offsetWidth; el.classList.add('flash-val'); });
+    orderButton.querySelector('span').textContent = 'Place order · ' + money(price);
+    summaryHero.classList.remove('swap');
+  }, 380);
+  const bc = $('#bagCount'); bag = 1; bc.textContent = bag; bc.classList.add('on'); bc.classList.remove('bump'); void bc.offsetWidth; bc.classList.add('bump');
+  showToast(`${name} · ${color} added`);
+  if (scroll) $('#checkout').scrollIntoView({ behavior: 'smooth' });
+}
+cards.forEach(card => card.querySelector('.choose').addEventListener('click', () => selectProduct(card, true)));
+$$('.payment').forEach(p => p.addEventListener('click', () => {
+  $$('.payment').forEach(x => x.classList.remove('selected'));
+  p.classList.add('selected');
+  cardFields.style.display = p.dataset.method === 'Card' ? 'grid' : 'none';
+}));
+orderButton.addEventListener('click', () => {
+  if (!$('#terms').checked) { showToast('Please accept the order terms first.'); $('.terms').animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-6px)' }, { transform: 'translateX(6px)' }, { transform: 'translateX(0)' }], { duration: 380 }); return; }
+  orderButton.classList.add('loading');
+  setTimeout(() => { orderButton.classList.remove('loading'); showToast('Demo checkout — no payment was submitted.'); }, 900);
+});
+$('#card').addEventListener('input', e => { const raw = e.target.value.replace(/\D/g, '').slice(0, 16); e.target.value = raw.replace(/(.{4})/g, '$1 ').trim(); });
+$('#expiry').addEventListener('input', e => { const raw = e.target.value.replace(/\D/g, '').slice(0, 4); e.target.value = raw.length > 2 ? raw.slice(0, 2) + ' / ' + raw.slice(2) : raw; });
+$('#bagBtn').addEventListener('click', () => $('#checkout').scrollIntoView({ behavior: 'smooth' }));
+
+/* ---------- nav: progress, glass, hide on scroll down, active section ---------- */
+const nav = $('#nav'), links = $$('#navlinks a');
+let lastY = scrollY;
+addEventListener('scroll', () => {
+  const max = document.documentElement.scrollHeight - innerHeight, y = scrollY;
+  $('#progress').style.width = (max > 0 ? (y / max) * 100 : 0) + '%';
+  nav.classList.toggle('scrolled', y > 30);
+  nav.classList.toggle('hide', y > 500 && y > lastY + 2);
+  if (y < lastY - 2) nav.classList.remove('hide');
+  lastY = y;
+}, { passive: true });
+const spy = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) links.forEach(a => a.classList.toggle('on', a.getAttribute('href') === '#' + e.target.id));
+}), { rootMargin: '-45% 0px -50% 0px' });
+['collection', 'engineering', 'story', 'gallery', 'videos', 'reviews', 'checkout'].forEach(id => spy.observe(document.getElementById(id)));
+
+/* ---------- reveals, word splits and count-ups ---------- */
+function countUp(el){
+  const to = +el.dataset.count, dec = +(el.dataset.dec || 0), suf = el.dataset.suf || '', t0 = performance.now(), D = 1400;
+  const step = () => { const k = Math.min(1, (performance.now() - t0) / D), v = to * (1 - Math.pow(1 - k, 3)); el.textContent = (el.dataset.loc ? Math.round(v).toLocaleString('en-US') : v.toFixed(dec)) + suf; if (k < 1) requestAnimationFrame(step); };
+  step();
+}
+const observer = new IntersectionObserver(entries => entries.forEach(e => {
+  if (!e.isIntersecting) return;
+  e.target.classList.add('visible');
+  e.target.querySelectorAll('.split').forEach(s => s.classList.add('in'));
+  if (e.target.id === 'specs') e.target.querySelectorAll('[data-count]').forEach(countUp);
+  e.target.querySelectorAll('.rsum [data-count]').forEach(countUp);
+  observer.unobserve(e.target);
+}), { threshold: .12, rootMargin: '0px 0px -6% 0px' });
+$$('.reveal').forEach(el => {
+  const sib = [...el.parentElement.children].filter(x => x.classList.contains('reveal'));
+  el.style.transitionDelay = Math.min(sib.indexOf(el) * 110, 330) + 'ms';
+  el.addEventListener('transitionend', () => { el.style.transitionDelay = ''; }, { once: true });
+  observer.observe(el);
+});
+$$('.split:not(.reveal .split)').forEach(s => observer.observe(s));
+
+/* magnetic buttons */
+if (!REDUCED) $$('.magnet').forEach(b => {
+  b.addEventListener('pointermove', e => { const r = b.getBoundingClientRect(); b.style.transform = `translate(${(e.clientX - r.left - r.width / 2) * .18}px,${(e.clientY - r.top - r.height / 2) * .28}px)`; });
+  b.addEventListener('pointerleave', () => { b.style.transform = ''; });
+});
+
+/* ---------- films: real clips, with a poster frame and a scrubber ---------- */
+$$('.vid').forEach(v => {
+  const fr = v.querySelector('.vframe'), film = v.querySelector('.vfilm'), bar = v.querySelector('.vbar b'), time = v.querySelector('.vtime');
+  const fmt = s => Math.floor(s / 60) + ':' + String(Math.round(s % 60)).padStart(2, '0');
+  const show = () => { if (film.duration) time.textContent = fmt(film.duration - film.currentTime); };
+  film.addEventListener('loadedmetadata', () => { time.textContent = fmt(film.duration); });
+  film.addEventListener('timeupdate', () => { if (film.duration) bar.style.width = (film.currentTime / film.duration * 100) + '%'; show(); });
+  const stop = () => { film.pause(); film.currentTime = 0; fr.classList.remove('playing'); bar.style.width = '0'; if (film.duration) time.textContent = fmt(film.duration); };
+  film.addEventListener('ended', stop);
+  fr.addEventListener('click', () => {
+    if (!film.paused) return stop();
+    $$('.vframe.playing').forEach(o => o !== fr && o.click());
+    fr.classList.add('playing');
+    const p = film.play(); if (p && p.catch) p.catch(() => fr.classList.remove('playing'));
+  });
+});
+
+$('#year').textContent = new Date().getFullYear();
+// intro
+requestAnimationFrame(() => { document.body.classList.add('ready'); setTimeout(() => $('#heroTitle').classList.add('in'), 150); layoutFlow(); });
+addEventListener('load', layoutFlow);
+</script>
+</body>
+</html>
