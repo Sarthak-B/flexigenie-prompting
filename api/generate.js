@@ -108,6 +108,22 @@ module.exports = async (req, res) => {
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
   res.setHeader("Access-Control-Allow-Headers", "Content-Type");
   if (req.method === "OPTIONS") return res.status(204).end();
+  if (req.method === "GET" && req.query && req.query.img) {
+    // photo proxy: Pixabay blocks hot-linking, so photos are served from here (cached by Vercel's CDN)
+    const u = String(req.query.img);
+    let host = ""; try { host = new URL(u).hostname; } catch {}
+    if (!/(^|\.)pixabay\.com$|(^|\.)pexels\.com$|wikimedia\.org$|staticflickr\.com$|rawpixel\.com$|stocksnap\.io$|openverse\.org$/.test(host)) return res.status(400).end();
+    try {
+      const r = await fetch(u, { headers: { "User-Agent": "Mozilla/5.0 FlexiGenieDemo" } });
+      const type = r.headers.get("content-type") || "";
+      if (!r.ok || !/^image\//.test(type)) return res.status(404).end();
+      const buf = Buffer.from(await r.arrayBuffer());
+      res.setHeader("Content-Type", type);
+      res.setHeader("Cache-Control", "public, max-age=86400, s-maxage=604800, immutable");
+      res.setHeader("Access-Control-Allow-Origin", "*");
+      return res.status(200).send(buf);
+    } catch (e) { return res.status(502).end(); }
+  }
   if (req.method === "GET" && req.query && req.query.health) {
     const out = {};
     for (const model of [process.env.GROQ_MODEL || "openai/gpt-oss-20b", process.env.GROQ_FALLBACK_MODEL || "openai/gpt-oss-120b", "llama-3.1-8b-instant", "meta-llama/llama-4-scout-17b-16e-instruct", "qwen/qwen3-32b"]) {
@@ -166,7 +182,7 @@ module.exports = async (req, res) => {
             if (r.ok) urls = ((await r.json()).results || []).filter(x => !x.width || x.width >= 900).map(x => x.url).filter(u => /^https:/.test(u));
           }
           const pick = urls.find(u => !used.has(u)) || urls[0];
-          if (pick) { used.add(pick); out[id] = pick; }
+          if (pick) { used.add(pick); out[id] = `https://${req.headers.host}/api/generate?img=${encodeURIComponent(pick)}`; }
         } catch (e) { /* keep template photo */ }
       }));
       res.setHeader("Cache-Control", "s-maxage=86400");
