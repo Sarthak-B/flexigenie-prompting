@@ -31,3 +31,8 @@ The dashboard works without AI (built-in reader). With Groq it understands any p
    If Vercel gives the project a different address, change that line.
 
 Model: `openai/gpt-oss-20b` (set `GROQ_MODEL` to change). If Groq is slow (>7 s) or down, the built-in reader takes over silently.
+
+## Photos that match the business
+Groq writes a photo search for every image on the template, and the page swaps in matching photos.
+- Best: free Pexels key (https://www.pexels.com/api/) → Vercel env `PEXELS_API_KEY` → Redeploy. Pexels photos need no credit.
+- Without a key it uses public-domain photos from Openverse, which are fewer and lower quality.

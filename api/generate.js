@@ -134,9 +134,11 @@ module.exports = async (req, res) => {
             const r = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&per_page=6&orientation=${orient}`, { headers: { Authorization: process.env.PEXELS_API_KEY } });
             if (r.ok) urls = ((await r.json()).photos || []).map(p => p.src && (p.src.large2x || p.src.large)).filter(Boolean);
           }
-          if (!urls.length) {
-            const r = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(q)}&page_size=8&license=cc0,pdm&size=large&aspect_ratio=${orient === "portrait" ? "tall" : "wide"}&mature=false`);
-            if (r.ok) urls = ((await r.json()).results || []).map(x => x.url).filter(u => /^https:/.test(u));
+          // no Pexels key: public-domain photos from Openverse (no credit needed); retry with a shorter query
+          for (const qq of [q, q.split(" ").slice(0, 2).join(" ")]) {
+            if (urls.length) break;
+            const r = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(qq)}&page_size=10&license=cc0,pdm&size=large&mature=false`);
+            if (r.ok) urls = ((await r.json()).results || []).filter(x => !x.width || x.width >= 900).map(x => x.url).filter(u => /^https:/.test(u));
           }
           const pick = urls.find(u => !used.has(u)) || urls[0];
           if (pick) { used.add(pick); out[id] = pick; }
