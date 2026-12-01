@@ -78,7 +78,8 @@ Rules:
 const GEMINI_MODELS = (process.env.GEMINI_MODEL || "gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite-preview").split(",").map(s => s.trim()).filter(Boolean);
 const deadGemini = new Set(); // model ids that answered 404 on this instance
 let turn = 0;
-const LAST = { provider: "" };
+const LAST = { provider: "", error: "" };
+const FORCE = { p: "" };
 
 async function groqCall(model, system, user, maxTokens) {
   const payload = { model, temperature: 0.6, max_completion_tokens: maxTokens, response_format: { type: "json_object" },
@@ -123,11 +124,12 @@ async function callAI(system, user, maxTokens) {
   if (process.env.GEMINI_API_KEY) providers.push(() => geminiCall(system, user, maxTokens));
   if (!providers.length) throw new Error("no AI key set");
   // spread visitors across providers: each call starts with the next provider in line
-  const start = turn++ % providers.length;
+  let start = turn++ % providers.length;
+  if (FORCE.p === "gemini" && process.env.GEMINI_API_KEY) start = providers.length - 1;
   let last;
   for (let k = 0; k < providers.length; k++) {
     try { const out = await providers[(start + k) % providers.length](); LAST.provider = ["groq-20b", "groq-120b", "gemini"][(start + k) % providers.length + (process.env.GROQ_API_KEY ? 0 : 2)]; return out; }
-    catch (e) { last = e; console.error(String(e.message || e)); }
+    catch (e) { last = e; LAST.error = String(e.message || e).slice(0, 200); console.error(LAST.error); }
   }
   throw last;
 }
@@ -205,6 +207,7 @@ module.exports = async (req, res) => {
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = {}; } }
   body = body || {};
   res.setHeader("Cache-Control", "no-store");
+  FORCE.p = body.test_provider === "gemini" ? "gemini" : ""; LAST.error = "";
 
   try {
     if (body.mode === "images") {
@@ -266,7 +269,7 @@ module.exports = async (req, res) => {
     const user = current ? `Current site JSON:\n${current}\n\nChange request: ${prompt}` : `Business description: ${prompt}`;
     const site = await callAI(SYSTEM, user, 900);
     if (!TEMPLATES[site.template]) delete site.template;
-    res.setHeader("X-AI-Provider", LAST.provider);
+    res.setHeader("X-AI-Provider", LAST.provider + (LAST.error ? " (after: " + LAST.error.slice(0, 80) + ")" : ""));
     return res.status(200).json({ site });
   } catch (e) {
     console.error(e);
