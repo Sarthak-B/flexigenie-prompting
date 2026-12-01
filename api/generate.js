@@ -64,6 +64,7 @@ Rules:
 - Keep the page structure: if a slot was a step, a feature, a plan name, an FAQ question or answer, a testimonial — write the same kind of thing for this business.
 - Use the business name, city, person, offer, services and prices they gave. Never invent phone numbers, emails, exact prices, awards or legal registrations; for plan prices you may write "Price on request".
 - Testimonials: short, believable sample reviews with an Indian first name + initial.
+- Slots with tag "img" are PHOTOS: replace their text with a vivid description (8-16 words) of a real photo that fits this business and that spot on the page (hero = the main scene, cards = the specific service/product). Photo descriptions only, no text in the image, Indian context where it fits.
 - Same language as the visitor's prompt (English by default; Hinglish only if they wrote Hinglish and asked for it).
 - "color": pick a brand colour that fits the business. ACCENT_RULE
 - If an "instruction" is given (a change request), return ONLY the slots that must change to apply it (and "color" only if they asked for a colour change).`;
