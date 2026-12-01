@@ -6,6 +6,8 @@
 //   GROQ_API_KEY   (required)  free key from https://console.groq.com/keys
 //   GROQ_MODEL     (optional)  default: openai/gpt-oss-20b
 //   ALLOWED_ORIGINS (optional) extra allowed sites, comma separated, e.g. https://1lakh.example.com
+//   PIXABAY_API_KEY (optional) free key from https://pixabay.com/api/docs/ — matching photos (Pexels keys are paused)
+//   PEXELS_API_KEY  (optional) if you already have one
 
 const TEMPLATES = {
   gym: "gyms, fitness studios, yoga, pilates, martial arts, fat-loss programs (service)",
@@ -87,6 +89,7 @@ async function callGroq(system, user, maxTokens) {
 }
 
 const hits = new Map();
+const PHOTO_CACHE = new Map();
 function allowed(origin) {
   if (!origin) return true;
   const extra = (process.env.ALLOWED_ORIGINS || "").split(",").map(s => s.trim()).filter(Boolean);
@@ -134,7 +137,16 @@ module.exports = async (req, res) => {
             const r = await fetch(`https://api.pexels.com/v1/search?query=${encodeURIComponent(q)}&per_page=6&orientation=${orient}`, { headers: { Authorization: process.env.PEXELS_API_KEY } });
             if (r.ok) urls = ((await r.json()).photos || []).map(p => p.src && (p.src.large2x || p.src.large)).filter(Boolean);
           }
-          // no Pexels key: public-domain photos from Openverse (no credit needed); retry with a shorter query
+          if (!urls.length && process.env.PIXABAY_API_KEY) {
+            const ck = "px:" + q + orient;
+            if (PHOTO_CACHE.has(ck)) urls = PHOTO_CACHE.get(ck);
+            else {
+              const r = await fetch(`https://pixabay.com/api/?key=${process.env.PIXABAY_API_KEY}&q=${encodeURIComponent(q.slice(0, 90))}&image_type=photo&orientation=${orient === "portrait" ? "vertical" : "horizontal"}&per_page=8&safesearch=true&min_width=1000`);
+              if (r.ok) { urls = ((await r.json()).hits || []).map(h => h.largeImageURL || h.webformatURL).filter(Boolean); if (urls.length) PHOTO_CACHE.set(ck, urls); }
+              if (PHOTO_CACHE.size > 2000) PHOTO_CACHE.clear();
+            }
+          }
+          // no photo key: public-domain photos from Openverse (no credit needed); retry with a shorter query
           for (const qq of [q, q.split(" ").slice(0, 2).join(" ")]) {
             if (urls.length) break;
             const r = await fetch(`https://api.openverse.org/v1/images/?q=${encodeURIComponent(qq)}&page_size=10&license=cc0,pdm&size=large&mature=false`);
