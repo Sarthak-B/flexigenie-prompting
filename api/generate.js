@@ -43,7 +43,7 @@ Return:
  "hours": "opening hours if given, else empty",
  "years": "years of experience as a number if given, else empty",
  "services": ["up to 4 services/products they mentioned, 1-4 words each"],
- "h1": "a headline of max 8 words written for THIS business — only if the business is NOT what the template was made for (see list); otherwise empty",
+ "h1": "a headline of max 8 words written for THIS business. Leave empty ONLY when the business is exactly the template's main example (a gym on gym, a restaurant on restaurant, a saree brand on fashion, etc.). Pets, dental, coaching, bakery-on-restaurant, candles-on-headphones etc. MUST get a headline",
  "lead": "one sentence (max 28 words) introducing the business, using their name, city and services",
  "items": [["name of what customers buy/book", "price or 'Free' or 'Price on visit'"]]   // 1-3 items for the checkout page
 }
