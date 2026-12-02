@@ -305,12 +305,13 @@ footer .base{border-top:1px solid rgba(255,255,255,.12);margin-top:44px;padding-
 .reveal.in{opacity:1;transform:none}
 
 @media(max-width:1060px){
+.nav .wrap{flex-wrap:wrap;height:auto;padding:12px 0;gap:10px}.nav ul{order:3;width:100%;overflow-x:auto;margin:0;padding-bottom:4px}.nav ul a{white-space:nowrap}.cart-pill{margin-left:auto}.logo{white-space:nowrap}
 .hero .grid,.split,.co,.contact-grid,.band{grid-template-columns:1fr!important}.hero h1{font-size:54px}.hero.centered h1{font-size:58px}.art{height:380px}
 .cards,.products,.tgrid,.bonuses,.steps,.team{grid-template-columns:repeat(2,1fr)}footer .cols{grid-template-columns:repeat(2,1fr)}
 .nav .wrap{gap:18px}.nav ul{gap:18px}.nav ul a{font-size:14px}.summary{position:static}.sp-hero h1{font-size:50px}.page-hero h1{font-size:46px}.gw{width:94vw}}
 @media(max-width:760px){
 body{font-size:15px}.nav .wrap{flex-wrap:wrap;height:auto;padding:12px 0;gap:10px}.nav ul{order:3;width:100%;overflow-x:auto;gap:20px;margin:0;padding-bottom:4px}.nav ul a{white-space:nowrap}
-.logo{font-size:19px}.logo-mark{width:34px;height:34px}.cart-pill{margin-left:auto;padding:8px 12px;font-size:12px}
+.logo{font-size:18px;flex:1 1 0;min-width:0;white-space:normal!important;line-height:1.15}.logo-mark{width:34px;height:34px;flex:none}.cart-pill{margin-left:0;padding:8px 12px;font-size:12px;flex:none}
 section{padding:56px 0}.hero{padding:44px 0 56px}footer .cols{grid-template-columns:1fr!important;gap:28px}
 .hero h1,.hero.centered h1{font-size:40px}.hero p.lead{font-size:17px}.hero .ctas{flex-wrap:wrap}.hero .trust{gap:18px;flex-wrap:wrap}
 .art,.hero.centered .art{height:300px}.art .big-emoji{font-size:110px}.art .c2{right:0}.art .chip{font-size:12px;padding:10px 12px}
@@ -414,6 +415,7 @@ const D = (function(D){
   const num = v => { const m=String(v||"").replace(/,/g,"").match(/\d+/); return m ? +m[0] : null; };
   if(F.price && num(F.price)!==null){ const p=num(F.price); if(D.offer.was && D.offer.was<=p) D.offer.was = Math.round(p*1.6/100)*100-1; D.offer.price = p; }
   if(F.color && /^#[0-9a-f]{6}$/i.test(F.color)){ const l=(h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255})(F.color); document.documentElement.style.setProperty("--accent",F.color); document.documentElement.style.setProperty("--on-accent", l>0.6?"#111111":"#ffffff"); }
+  if(Array.isArray(F.hide) && F.hide.length){ const st=document.createElement("style"); st.textContent = F.hide.map(k=>`[data-sec="${k}"]{display:none!important}`).join("") + (F.hide.includes("art") ? ".hero .grid{grid-template-columns:1fr!important}.hero h1{max-width:900px}" : ""); document.head.appendChild(st); }
   if(F.start) window.__FGSTART = F.start.replace(/^#\/?/,"");
   return D;
 })(/*FG-DATA*/{"brand": {"name": "Raag & Riff", "mark": "♪", "about": "Live online guitar, keyboard, vocals and tabla classes for kids and adults."}, "hero": {"eyebrow": "Guitar · Keyboard · Vocals · Tabla", "title": "Play your first song <em>in 30 days<\/em>", "lead": "Live 1:1 and small-group music classes with trained musicians. Learn Bollywood, Western or classical, at any age.", "cta": "Start the 30-Day Guitar Course", "cta2": "See courses", "emoji": "🎸", "stats": [["18,000+", "students"], ["Age 6–66", "welcome"], ["Trinity", "exam prep"]], "chips": [["🎸", "First song", "in week 2"], ["🎹", "Keyboard", "Bollywood & Western"], ["🎤", "Vocals", "Hindustani & pop"]]}, "marquee": ["Acoustic guitar", "Electric guitar", "Keyboard", "Hindustani vocals", "Western vocals", "Tabla", "Ukulele"], "features": {"eyebrow": "Why Raag & Riff", "title": "Learn songs you love, from day one", "sub": "Theory matters, but we teach it through songs, so you stay motivated.", "items": [["🎶", "Song-first method", "Learn chords through songs you already know."], ["👩‍🏫", "Trained teachers", "Every teacher is Trinity or Gandharva certified."], ["📹", "Live + practice app", "Classes live, practice with play-along tracks."]]}, "labels": {"shop": "Courses", "shopTitle": "Our courses", "shopSub": "Monthly plans; pause or switch instruments anytime.", "buy": "Enrol"}, "products": [{"id": "p1", "name": "Guitar for Beginners", "price": 2499, "was": 3499, "emoji": "🎸", "tag": "Most popular", "desc": "8 live classes a month in small groups."}, {"id": "p2", "name": "Keyboard & Piano", "price": 2499, "emoji": "🎹", "desc": "Bollywood and Western, with Trinity prep."}, {"id": "p3", "name": "Hindustani Vocals", "price": 2999, "emoji": "🎤", "desc": "Ragas, alankars and light classical."}, {"id": "p4", "name": "Tabla Foundations", "price": 2499, "emoji": "🥁", "desc": "Theka, kayda and rhythm cycles."}, {"id": "p5", "name": "Kids' Music Club", "price": 1999, "emoji": "🧒", "desc": "Fun group classes for ages 6–12."}, {"id": "p6", "name": "1:1 Private Lessons", "price": 5999, "emoji": "🎧", "desc": "8 one-on-one classes on any instrument."}], "howTitle": "How classes work", "how": [["Free trial class", "Meet your teacher and pick a goal."], ["Join your batch", "Small groups of up to 5."], ["Practise with the app", "Play-along tracks and feedback."], ["Perform", "Monthly student showcase on Zoom."]], "reviewsTitle": "Our students play now", "reviews": [["I played 'Tum Hi Ho' for my wife on our anniversary. Week 3!", "Rajesh Kumar", "Bhopal"], ["My daughter cleared Trinity Grade 2 with distinction.", "Swati Joshi", "Pune"], ["I started at 52. Never too late, it turns out.", "Mr. Mathew", "Kochi"]], "leadMagnet": {"title": "Free: 10 Bollywood songs with 4 chords", "sub": "Chord sheets and strumming patterns you can play this week.", "cta": "Send the chord sheets", "done": "Chord sheets sent to your WhatsApp!"}, "about": {"title": "Music for everyone, at any age", "sub": "Raag & Riff was started by guitarist Kabir and vocalist Ananya in 2018.", "story": ["Both our founders grew up with expensive, strict music teachers who made them quit.", "We built an academy that's fun, flexible and focused on songs students love.", "18,000 students later, our oldest learner is 71 and our youngest is 6."], "stats": [["18K", "students"], ["60", "teachers"], ["7", "instruments"], ["4.9★", "rating"]], "teamTitle": "Our teachers", "team": [["Kabir Sen", "Guitar · Founder"], ["Ananya Bhatt", "Vocals · Founder"], ["Zakir", "Tabla"], ["Joanna", "Keyboard"]]}, "offer": {"navLabel": "30-Day Guitar", "name": "30-Day Guitar Kickstart", "price": 1999, "was": 4999, "emoji": "🎸", "short": "12 live classes, a play-along app and 20 Bollywood songs in 30 days.", "pre": "🎸 New batch every Monday", "headline": "From never touching a guitar to <em>playing 5 songs<\/em>", "sub": "A 30-day live course for absolute beginners. No music theory headaches, just songs.", "videoLabel": "Watch: day 1 vs day 30 (90 sec)", "cta": "Start the Kickstart", "underCta": "Live classes · no guitar? We'll help you pick one", "painTitle": "Why most people quit guitar", "pains": ["Sore fingers and no progress", "Boring scales with no songs", "YouTube lessons with no feedback", "No one to keep you practising"], "modulesTitle": "Your 30-day plan", "modulesSub": "Four weeks, five songs.", "unit": "Week", "modules": [["Week 1: First chords", "G, C, D, Em and your first strum.", 1499], ["Week 2: First song", "Play a full Bollywood song.", 1499], ["Week 3: Rhythm", "Strumming patterns that sound pro.", 1499], ["Week 4: Showcase", "Play 5 songs at the student showcase.", 1499]], "bonuses": [["Play-along app", "200 backing tracks.", 999], ["Chord chart poster", "Shipped to you.", 299], ["Guitar buying guide", "Pick the right guitar under ₹8,000.", 199]], "priceNote": "One-time payment · 30 days", "includes": ["12 live small-group classes", "Play-along app access", "20 Bollywood song sheets", "Student showcase"], "guaranteeSeal": "PLAY OR<br>REFUND", "guaranteeShort": "7-day refund", "guaranteeTitle": "Play your first song, or get a refund", "guaranteeText": "If you can't play a full song by day 14, we refund you in full.", "faq": [["I don't own a guitar. What do I do?", "Join anyway; we'll help you buy the right one in week 1."], ["Is it suitable for kids?", "Ages 10+ can join; younger kids should try the Kids' Club."], ["What if I miss a class?", "Recordings are available within an hour."], ["Acoustic or electric?", "Acoustic is best to start; we teach both."]]}, "bump": {"name": "Starter Accessories Kit", "price": 499, "desc": "Capo, picks, tuner and spare strings shipped to you. Normally ₹999."}, "extraField": ["Instrument you have", "e.g. acoustic guitar / none yet"], "afterPay": "Your class schedule and app login arrive on WhatsApp right away.", "thanks": {"title": "Let's make some music", "sub": "Your class link and app login are on WhatsApp.", "next": [["Tune your guitar", "Use the tuner in the app."], ["Join class 1", "Monday, 7 PM."], ["Practise 15 min", "A day is all it takes."]]}, "contactTitle": "Questions? Strike a chord", "contact": {"phone": "+91 98930 12121", "email": "hello@raagandriff.in", "city": "Bhopal", "address": "Arera Colony, Bhopal 462016", "hours": "Mon–Sun, 9 AM – 9 PM"}, "layout": "dark"}/*/FG-DATA*/);
@@ -444,31 +446,31 @@ $("#v-home").innerHTML = `
     <span class="eyebrow">${esc(D.hero.eyebrow)}</span>
     <h1>${D.hero.title}</h1>
     <p class="lead">${esc(D.hero.lead)}</p>
-    <div class="ctas"><a class="btn big" href="#/offer">${esc(D.hero.cta)} →</a><a class="btn ghost big" href="#/shop">${esc(D.hero.cta2)}</a></div>
-    <div class="trust">${D.hero.stats.map(s=>`<div><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join("")}</div>
+    <div class="ctas"><a class="btn big" href="#/offer">${esc(D.hero.cta)} →</a><a class="btn ghost big" data-sec="cta2" href="#/shop">${esc(D.hero.cta2)}</a></div>
+    <div class="trust" data-sec="stats">${D.hero.stats.map(s=>`<div><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join("")}</div>
   </div>
-  <div class="art"><div class="blob"></div><div class="big-emoji">${D.hero.emoji}</div>
+  <div class="art" data-sec="art"><div class="blob"></div><div class="big-emoji">${D.hero.emoji}</div>
     ${D.hero.chips.map((c,i)=>`<div class="chip c${i+1}"><i>${c[0]}</i><div><b>${esc(c[1])}</b><small>${esc(c[2])}</small></div></div>`).join("")}
   </div>
 </div></section>
-<div class="marquee"><div class="track">${[...D.marquee,...D.marquee,...D.marquee,...D.marquee].map(m=>`<span>${esc(m)}</span><span>✦</span>`).join("")}</div></div>
-<section><div class="wrap">
+<div class="marquee" data-sec="marquee"><div class="track">${[...D.marquee,...D.marquee,...D.marquee,...D.marquee].map(m=>`<span>${esc(m)}</span><span>✦</span>`).join("")}</div></div>
+<section data-sec="features"><div class="wrap">
   <div class="sec-head reveal"><span class="eyebrow">${esc(D.features.eyebrow)}</span><h2>${esc(D.features.title)}</h2><p>${esc(D.features.sub)}</p></div>
   <div class="cards">${D.features.items.map(f=>`<div class="card reveal"><div class="ico">${f[0]}</div><h3>${esc(f[1])}</h3><p>${esc(f[2])}</p></div>`).join("")}</div>
 </div></section>
-<section style="background:var(--surface)"><div class="wrap">
+<section data-sec="products" style="background:var(--surface)"><div class="wrap">
   <div class="sec-head reveal" style="display:flex;justify-content:space-between;align-items:end;max-width:none"><div style="max-width:620px"><span class="eyebrow">${esc(D.labels.shop)}</span><h2>${esc(D.labels.shopTitle)}</h2></div><a class="btn ghost" href="#/shop">View all →</a></div>
   <div class="products">${D.products.slice(0,3).map(productCard).join("")}</div>
 </div></section>
-<section><div class="wrap">
+<section data-sec="how"><div class="wrap">
   <div class="sec-head center reveal"><span class="eyebrow">How it works</span><h2>${esc(D.howTitle)}</h2></div>
   <div class="steps">${D.how.map(s=>`<div class="step reveal"><h4>${esc(s[0])}</h4><p>${esc(s[1])}</p></div>`).join("")}</div>
 </div></section>
-<section style="padding-top:0"><div class="wrap">
+<section data-sec="reviews" style="padding-top:0"><div class="wrap">
   <div class="sec-head center reveal"><span class="eyebrow">Kind words</span><h2>${esc(D.reviewsTitle)}</h2></div>
   <div class="tgrid">${D.reviews.map(reviewCard).join("")}</div>
 </div></section>
-<section style="padding-top:0"><div class="wrap"><div class="band reveal">
+<section data-sec="lead" style="padding-top:0"><div class="wrap"><div class="band reveal">
   <div style="position:relative;z-index:1"><span class="eyebrow" style="color:var(--accent-2)">Free gift</span><h2>${esc(D.leadMagnet.title)}</h2><p>${esc(D.leadMagnet.sub)}</p></div>
   <form class="lead-form" onsubmit="event.preventDefault();this.reset();toast(D.leadMagnet.done)">
     <input required placeholder="Your name"><input required type="email" placeholder="Email address"><input required placeholder="WhatsApp number">

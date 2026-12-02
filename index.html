@@ -146,8 +146,8 @@ svg{display:block;flex:none}
 .url{flex:1;margin-left:6px;height:24px;background:#fff;border:1px solid #e6e8ec;border-radius:6px;display:flex;align-items:center;gap:6px;padding:0 9px;font-family:var(--mono);font-size:10.5px;color:#5a5f6b;white-space:nowrap;overflow:hidden}
 .url svg{width:11px;height:11px;color:var(--g)}
 .browser.mob .chrome i{display:none}
-.fw{flex:1;position:relative;min-height:0}
-#site{width:100%;height:100%;border:0;display:block;background:#fff}
+.fw{flex:1;position:relative;min-height:0;overflow:hidden}
+#site{width:100%;height:100%;border:0;display:block;background:#fff;transform-origin:0 0}
 .skel{position:absolute;inset:0;background:#fff;padding:24px;display:flex;flex-direction:column;gap:14px;transition:opacity .5s}
 .skel.gone{opacity:0;pointer-events:none}
 .sk{border-radius:8px;background:linear-gradient(90deg,#eef0f2 0%,#f7f8f9 50%,#eef0f2 100%);background-size:200% 100%;animation:sh 1.3s infinite}
@@ -1214,7 +1214,7 @@ function engineSlots(raw){
 function engineHTML(raw, d, start){
   const T = TPL[d.template];
   const F = { name: d.businessName, city: d.city||"", person: d.person||"", phone: d.phone||"", email: d.email||"", price: d.price||"",
-              h1: d.texts ? "" : (d.h1||""), lead: d.texts ? "" : (d.lead||""), offerNote: d.offer||"", color: d.color||"", texts: d.texts||null, start: start||"" };
+              h1: d.texts ? "" : (d.h1||""), lead: d.texts ? "" : (d.lead||""), offerNote: d.offer||"", color: d.color||"", texts: d.texts||null, hide: d.hide||[], start: start||"" };
   const s = "<script>window.__FG="+JSON.stringify(F).replace(/</g,"\\u003c")+";<\/script>";
   return raw.replace(/<script>\s*const D = /, m => s + m);
 }
@@ -1662,9 +1662,20 @@ async function applyEdit(text){
   if(/whatsapp|number|phone/i.test(text) && !d.phone){ doneStep(st,["Need your number"]); setBusy(false); botMsg("Sure — type your WhatsApp number (e.g. <b>98765 43210</b>) and I'll connect it to every WhatsApp and call button."); saveChat(); return; }
   const s2=addStep(box, redesign ? "Rebuilding your website" : "Editing your website", redesign ? "New design, same chat" : "Changing only what you asked for");
   let nChanged=0;
+  // show / hide parts of the page ("remove the image", "hide the reviews", "bring back the stats")
+  let secNote="";
+  if(TPL[d.template].engine && !redesign){
+    const SEC={art:[/\b(images?|illustrations?|pictures?|photos?|art|artwork|graphics?|background|visual|emoji|blob|circle)\b/,"hero image"], marquee:[/\b(marquee|ticker|scrolling|moving text|strip)\b/,"scrolling strip"], stats:[/\b(stats|numbers|counters|statistics)\b/,"stats"], reviews:[/\b(reviews?|testimonials?|kind words)\b/,"reviews"], how:[/\b(how it works|steps|process)\b/,"how-it-works steps"], lead:[/\b(free gift|lead magnet|newsletter|free guide|freebie)\b/,"free-gift box"], features:[/\b(features|why us|why choose)\b/,"features"], cta2:[/\b(second(ary)? button|other button|ghost button|section button|see (courses|all) button|browse button)\b/,"second button"]};
+    const hideIt=/\b(remove|hide|delete|without|get rid of|no more|drop|take out|don'?t show|dont show)\b/i.test(text), showIt=/\b(add back|bring back|show|restore|unhide|put back)\b/i.test(text);
+    const hits=Object.keys(SEC).filter(k=>SEC[k][0].test(low));
+    if(hits.length && (hideIt||showIt)){
+      const h=new Set(d.hide||[]); hits.forEach(k=> hideIt ? h.add(k) : h.delete(k)); d.hide=[...h];
+      secNote=(hideIt?"removed the ":"brought back the ")+hits.map(k=>SEC[k][1]).join(", ");
+    }
+  }
   // simple field changes (price, number, email, name, colour, city) don't need the page copy rewritten
   const fieldOnly = !redesign && /\b(price|₹|rs\.?|rupees|whatsapp|phone|number|email|rename|name|colou?r|city|location|address)\b/i.test(text) && !/\b(headline|text|copy|section|about|write|rewrite|offer|tone|content|faq|review|testimonial)\b/i.test(text);
-  if(ai && !fieldOnly){
+  if(ai && !fieldOnly && !secNote){
     try{
       const raw = await fetchTemplate(d.template);
       if(redesign){ d.texts=null; d.imgs=null; }
@@ -1685,6 +1696,7 @@ async function applyEdit(text){
     if(d.phone && d.phone!==prev.phone) notes.push("connected your WhatsApp");
     if(d.city && d.city!==prev.city) notes.push("set the location to <b>"+esc(d.city)+"</b>");
     if(d.h1 && d.h1!==prev.h1 && !nChanged) notes.push("changed the headline");
+    if(secNote) notes.push(secNote);
     if(nChanged) notes.push("rewrote "+nChanged+" section"+(nChanged>1?"s":""));
   }
   const changed = JSON.stringify({...d,_id:0})!==JSON.stringify({...prev,_id:0});
@@ -1729,7 +1741,7 @@ document.addEventListener("click", e=>{
   if(t.matches("[data-lock]")) toast(`${t.dataset.lock} is available inside your FlexiFunnels account 🔒`);
   else if(t.matches("[data-sample]")){ const c=SAMPLE_CHATS.find(x=>x.t===t.dataset.sample); if(!c) return; if(c.lock){ toast("That chat lives inside the full FlexiFunnels account 🔒"); return; } startBuild(c.p, c.t); }
   else if(t.matches("[data-site]")) openSaved(t.dataset.site);
-  else if(t.matches("[data-dev]")){ $$("[data-dev]").forEach(b=>b.classList.toggle("on",b===t)); $("#browser").classList.toggle("mob",t.dataset.dev==="mob"); }
+  else if(t.matches("[data-dev]")){ $$("[data-dev]").forEach(b=>b.classList.toggle("on",b===t)); $("#browser").classList.toggle("mob",t.dataset.dev==="mob"); setTimeout(fitFrame,30); setTimeout(fitFrame,400); }
   else if(t.matches("[data-page]")){ if(S.current && !S.busy) loadSite(S.current,+t.dataset.page); }
   else if(t.matches("[data-q]")) applyEdit(t.dataset.q);
 });
@@ -1752,6 +1764,16 @@ $("#scrim").onclick=closeSide;
 $("#whoName").textContent=CONFIG.ACCOUNT_NAME; $("#heroName").textContent=CONFIG.ACCOUNT_NAME;
 if(!CONFIG.TEMPLATE_BASE){ try{ CONFIG.TEMPLATE_BASE = new URL('templates/', document.baseURI).href; }catch(e){} }
 if(window.FF_REGISTER && /^https?:\/\//.test(window.FF_REGISTER)) CONFIG.REGISTER_URL = window.FF_REGISTER;
+function fitFrame(){
+  const f=$("#site"), box=f.parentElement; if(!box) return;
+  const cw=box.clientWidth, ch=box.clientHeight; if(!cw||!ch) return;
+  const mob=$("#browser").classList.contains("mob");
+  const W = window.innerWidth<=860 ? cw : (mob ? 390 : 1280);
+  const s = Math.min(1, cw/W);
+  f.style.width = W+"px"; f.style.height = (ch/s)+"px"; f.style.transform = s<1 ? `scale(${s})` : "";
+}
+try{ new ResizeObserver(fitFrame).observe($("#site").parentElement); }catch(e){}
+window.addEventListener("resize", fitFrame);
 renderChats(); renderPick(); renderCredits();
 if(window.innerWidth<=860) $("#prompt").placeholder="Ask for a change…";
 try{ const sp=new URLSearchParams(location.search); const q=sp.get("prompt"); if(q){ $("#prompt").value=q; } if(sp.get("reset")==="1"){ S.builds=0; save(); renderCredits(); history.replaceState(null,"",location.pathname); } const rg=sp.get("register"); if(rg && /^https?:\/\//.test(rg)) CONFIG.REGISTER_URL=rg; else if(window.top!==window && CONFIG.REGISTER_URL.charAt(0)==="#" && document.referrer) CONFIG.REGISTER_URL=document.referrer.split("#")[0]+CONFIG.REGISTER_URL; }catch(e){}
