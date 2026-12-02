@@ -1637,7 +1637,9 @@ async function applyEdit(text){
   const st=addStep(box,"Understanding your request", text.length>60?text.slice(0,60)+"…":text);
   const ai = await aiPlan(text, prev).then(a=>a, ()=>null);
   const local = pickTemplate(text);
-  const redesign = ai ? (ai.intent==="new" || (ai.template && TPL[ai.template] && ai.template!==prev.template && /\b(design|template|layout|style|switch|instead|different|another)\b/i.test(text)))
+  const aiT = ai && strongLocal({...ai, template: preferEngine(ai.template, text)}, text).template;
+  const newNiche = ai && ai.niche && prev.niche && ai.niche.toLowerCase()!==prev.niche.toLowerCase();
+  const redesign = ai ? (ai.intent==="new" || (aiT && TPL[aiT] && aiT!==prev.template && (/\b(design|template|layout|style|switch|instead|different|another)\b/i.test(text) || looksLikeNewBuild(text) || newNiche)))
                       : (looksLikeNewBuild(text) && local.score>0 && local.t!==prev.template);
   let d, notes=[];
   if(redesign){
