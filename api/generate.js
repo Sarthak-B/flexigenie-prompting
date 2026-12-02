@@ -18,7 +18,7 @@ const TEMPLATES = {
   realestate: "real estate, builders, interior designers, architects, hotels, resorts, homestays, travel, airlines, tours, wedding venues (service: booking)",
   finance: "CA firms, tax, insurance, wealth/finance advisers, lawyers, consultants, clinics/doctors (service)",
   agency: "marketing agencies, IT/software, SaaS apps, startups, logistics, event companies, any B2B or tech service (service)",
-  ebook: "books, ebooks, online courses, exam prep (UPSC/NEET/JEE), coaching, webinars, masterclasses, info products (product or event)",
+  ebook: "ONLY a single book / ebook by an author (product). NEVER for courses, classes, coaching, webinars or any service",
   portfolio: "freelancers, designers, developers, photographers, video editors, creators (service)",
   fashion: "sarees, ethnic wear, women's fashion, jewellery, boutiques (product)",
   streetwear: "streetwear, t-shirts, menswear, clothing brands, shoes (product)",
@@ -49,7 +49,7 @@ const TEMPLATES = {
 const SYSTEM = `You are Flexi Genie, the website builder inside FlexiFunnels (India).
 You read what a business owner typed and return ONLY one JSON object (no markdown) used to personalise a ready-made template.
 
-Pick "template" — exactly one key. Prefer the complete-funnel templates (astrology … music-academy) whenever the business fits one of them:
+Pick "template" — exactly one key. ALWAYS pick one of the complete-funnel templates (astrology … music-academy) unless the business is a physical product showcase (gadgets, apparel) or a single book:
 ${Object.entries(TEMPLATES).map(([k, v]) => `- ${k}: ${v}`).join("\n")}
 
 How to choose: first work out the EXACT niche of the person/business (any profession or business at all, e.g. "assistant professor", "pandit for puja", "professional footballer", "CA firm", "tattoo artist", "dog trainer").
