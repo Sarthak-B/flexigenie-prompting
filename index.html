@@ -1644,7 +1644,7 @@ async function applyEdit(text){
     // a different website was asked for: rebuild it right here, in the same chat
     d = planSite(text);
     if(ai){ const a=strongLocal({...ai}, text); if(a.intent!=="new" && a.template){ d.template=a.template; d.kind=TPL[a.template].kind; d.native=false; d.kw=false; } d = mergeAI(d, a, text); }
-    const prevSample = TPL[prev.template] && TPL[prev.template].sample && TPL[prev.template].sample.name; if(!detectName(text) && !(ai && ai.intent==="new") && prev.businessName!==prevSample) d.businessName = prev.businessName;
+    const prevSample = TPL[prev.template] && TPL[prev.template].sample && TPL[prev.template].sample.name; const styleOnly = /\b(design|template|layout|style|look)\b/i.test(text) && !(ai && ai.intent==="new"); if(!detectName(text) && styleOnly && prev.businessName!==prevSample) d.businessName = prev.businessName;
     d.prompt = (prev.prompt||"") + " | " + text;
     doneStep(st,["New design: "+TPL[d.template].label]);
     notes.push("rebuilt it with the <b>"+esc(TPL[d.template].label)+"</b> design");
