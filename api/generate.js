@@ -105,7 +105,7 @@ Rules:
 - Slots with tag "img" are PHOTOS: replace their text with a 2-4 word stock-photo search query in English for a real photo that fits this business and that spot (hero = the main scene, cards = the specific service/product), e.g. "airplane window sky", "dog grooming salon", "indian bride saree". Make each query different.
 - Same language as the visitor's prompt (English by default; Hinglish only if they wrote Hinglish and asked for it).
 - "color": pick a brand colour that fits the business. ACCENT_RULE
-- If an "instruction" is given (a change request), return ONLY the slots that must change to apply it (and "color" only if they asked for a colour change).`;
+- If an "instruction" is given (a change request), this is an EDIT: return ONLY the few slots that must change to apply it (usually 1-8; e.g. "make the headline emotional" = only the main headline and maybe its sub-line). Do NOT include slots you would leave as they are, and do not restyle the rest of the page. "color" only if they asked for a colour change.`;
 
 // ---- AI providers: Groq (2 models) + Google Gemini, used in turns; if one is busy the next one answers ----
 const GEMINI_MODELS = (process.env.GEMINI_MODEL || "gemini-3.6-flash,gemini-3.5-flash-lite,gemini-3.1-flash-lite-preview").split(",").map(s => s.trim()).filter(Boolean);

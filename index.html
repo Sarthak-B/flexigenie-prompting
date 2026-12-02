@@ -1661,7 +1661,9 @@ async function applyEdit(text){
   if(/whatsapp|number|phone/i.test(text) && !d.phone){ doneStep(st,["Need your number"]); setBusy(false); botMsg("Sure — type your WhatsApp number (e.g. <b>98765 43210</b>) and I'll connect it to every WhatsApp and call button."); saveChat(); return; }
   const s2=addStep(box, redesign ? "Rebuilding your website" : "Editing your website", redesign ? "New design, same chat" : "Changing only what you asked for");
   let nChanged=0;
-  if(ai){
+  // simple field changes (price, number, email, name, colour, city) don't need the page copy rewritten
+  const fieldOnly = !redesign && /\b(price|₹|rs\.?|rupees|whatsapp|phone|number|email|rename|name|colou?r|city|location|address)\b/i.test(text) && !/\b(headline|text|copy|section|about|write|rewrite|offer|tone|content|faq|review|testimonial)\b/i.test(text);
+  if(ai && !fieldOnly){
     try{
       const raw = await fetchTemplate(d.template);
       if(redesign){ d.texts=null; d.imgs=null; }
