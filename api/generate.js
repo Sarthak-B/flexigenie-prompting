@@ -43,24 +43,73 @@ const TEMPLATES = {
   "organic-farm": "organic farms, ghee, honey, A2 milk, groceries, farm-fresh produce (product)",
   "travel-agency": "travel agencies, tour packages, treks, holidays, honeymoon trips (service)",
   "life-coach": "life coaches, career coaches, mentors, counsellors, mindset programs (service)",
-  "music-academy": "music schools, guitar/piano/vocal lessons, dance and art classes (course)"
+  "music-academy": "music schools, guitar/piano/vocal lessons (course)",
+  "car-rental": "Car rental — self-drive car and bike rental with airport pickup and chauffeur trips (service)",
+  "driving-school": "Driving school — car driving lessons for beginners with licence (RTO) test support (service)",
+  "pet-grooming": "Pet grooming — dog and cat grooming salon with home pickup (service)",
+  "veterinary-clinic": "Veterinary clinic — veterinary hospital for dogs, cats and birds with vaccinations and surgery (service)",
+  "dog-training": "Dog training — dog obedience training, puppy classes and behaviour correction (service)",
+  "football-academy": "Football academy — football coaching for kids and teens, trials and match fitness (service)",
+  "cricket-academy": "Cricket academy — cricket coaching with turf nets, bowling machines and match practice (service)",
+  "swimming-classes": "Swimming classes — swimming lessons for kids and adults in a heated pool (service)",
+  "martial-arts": "Martial arts — karate, taekwondo, MMA and self-defence classes for kids and adults (service)",
+  "dance-studio": "Dance studio — Bollywood, hip-hop, contemporary and wedding choreography classes (service)",
+  "art-classes": "Art classes — drawing, painting and sketching classes for kids and adults (service)",
+  "kids-coding": "Coding for kids — coding, Scratch, Python and robotics classes for kids aged 6–16 (service)",
+  "spoken-english": "Spoken English — spoken English, IELTS and interview confidence classes, live online (service)",
+  "upsc-coaching": "UPSC coaching — UPSC and state PCS coaching with test series and mentorship (service)",
+  "professor-portfolio": "Professor / educator — personal website of an assistant professor: courses, research, guest lectures and mentorship (service)",
+  "pandit-puja": "Pandit & puja services — pandit ji for griha pravesh, havan, satyanarayan katha, marriage and online puja (service)",
+  "tarot-reader": "Tarot reader — tarot card readings on love, career and life decisions, online and in person (service)",
+  "vastu-consultant": "Vastu consultant — vastu consultation for homes, offices and plots with remedies without demolition (service)",
+  "ca-tax-firm": "CA & tax firm — chartered accountant firm for GST, income tax, company registration and audits (service)",
+  "law-firm": "Law firm — law firm for property, family, corporate and criminal matters with free first consultation (service)",
+  "digital-marketing-agency": "Digital marketing agency — performance marketing agency for Meta ads, Google ads, SEO and social media (service)",
+  "web-design-studio": "Web design studio — website design and development studio for small businesses and startups (service)",
+  "it-software": "IT & software company — custom software, SaaS and mobile app development for growing businesses (service)",
+  "event-planner": "Event & wedding planner — wedding planning, decor and destination events end to end (service)",
+  "makeup-artist": "Makeup artist — bridal, party and editorial makeup artist with airbrush and HD makeup (service)",
+  "mehendi-artist": "Mehendi artist — bridal and festive mehendi designs at home (service)",
+  "tattoo-studio": "Tattoo studio — custom tattoos, cover-ups and piercing by certified artists (service)",
+  "barbershop": "Barbershop — men's grooming: haircuts, beard styling, hot towel shaves (service)",
+  "spa-wellness": "Spa & wellness — ayurvedic massages, spa therapies and wellness packages (service)",
+  "physiotherapy": "Physiotherapy clinic — physiotherapy for back pain, sports injuries and post-surgery rehab (service)",
+  "dermatology-clinic": "Skin & hair clinic — dermatology clinic for acne, pigmentation, hair fall and laser treatments (service)",
+  "eye-clinic": "Eye clinic — eye hospital for LASIK, cataract surgery and eye check-ups (service)",
+  "diagnostic-lab": "Diagnostic lab — pathology lab with home sample collection and full body check-up packages (service)",
+  "nutritionist": "Nutritionist & diet plans — personalised diet plans for weight loss, PCOS, diabetes and gut health (service)",
+  "therapist-counselling": "Therapy & counselling — online therapy and counselling for anxiety, stress, relationships and teens (service)",
+  "home-bakery": "Home bakery — home bakery for custom cakes, cupcakes, brownies and cookies (product)",
+  "cafe": "Café — specialty coffee café with all-day breakfast and desserts (product)",
+  "fine-dining": "Restaurant — fine-dining Indian restaurant with table booking and private dining (product)",
+  "catering": "Catering service — wedding, party and corporate catering with live counters (product)",
+  "sweet-shop": "Sweet shop — traditional Indian sweets and festive gift boxes delivered across India (product)",
+  "jewellery-store": "Jewellery store — handcrafted gold, silver and kundan jewellery (product)",
+  "menswear-brand": "Menswear brand — men's shirts, chinos, kurtas and wedding wear (product)",
+  "kidswear": "Kidswear — soft cotton kidswear and baby clothing (product)",
+  "handmade-candles": "Handmade candles & decor — hand-poured soy candles, diffusers and festive gift hampers (product)",
+  "perfume-brand": "Perfume & attar — long-lasting perfumes and natural attars (product)",
+  "electronics-repair": "Mobile & laptop repair — mobile, laptop and gadget repair with doorstep pickup and warranty (service)",
+  "home-cleaning": "Home services — home deep cleaning, pest control, plumbing and electrician on call (service)",
+  "solar-installer": "Solar installation — rooftop solar for homes and businesses with subsidy support (service)",
+  "coworking-space": "Coworking space — coworking desks, private cabins and meeting rooms (service)",
+  "hotel-homestay": "Hotel & homestay — mountain homestay with cosy rooms, home food and guided treks (service)"
 };
 
 const SYSTEM = `You are Flexi Genie, the website builder inside FlexiFunnels (India).
 You read what a business owner typed and return ONLY one JSON object (no markdown) used to personalise a ready-made template.
 
-Pick "template" — exactly one key. ALWAYS pick one of the complete-funnel templates (astrology … music-academy) unless the business is a physical product showcase (gadgets, apparel) or a single book:
+Pick "template" — exactly one key. ALWAYS pick one of the complete-funnel templates (astrology … hotel-homestay, i.e. every key after keyboard3d) — choose the MOST specific one — unless the business is a physical product showcase (gadgets, apparel) or a single book:
 ${Object.entries(TEMPLATES).map(([k, v]) => `- ${k}: ${v}`).join("\n")}
 
 How to choose: first work out the EXACT niche of the person/business (any profession or business at all, e.g. "assistant professor", "pandit for puja", "professional footballer", "CA firm", "tattoo artist", "dog trainer").
-Then pick the template whose kind of website fits that niche best, e.g.:
-- teacher / professor / tutor / lecturer / any educator → exam-coaching; course creators → exam-coaching or stock-trading-course (finance topics)
-- pandit / priest / puja / havan / spiritual healer / vastu → astrology
-- footballer / cricketer / athlete / sports coach / trainer → fitness-coaching
-- doctor / clinic / vet / physio → dental-clinic; counsellor / therapist / consultant / lawyer / speaker / author → life-coach
-- photographer / videographer / creator / influencer → wedding-photography; singer / artist / dancer / any art or hobby class → music-academy
-- chef / cooking or baking teacher → baking-classes; food business → cloud-kitchen; tailor / clothing / jewellery → saree-boutique
-- farmer / natural or homemade products → organic-farm; plumber / electrician / contractor / home services → interior-design
+Then pick the template made for that niche — the most specific key wins, e.g.:
+- pandit / puja → pandit-puja; tarot → tarot-reader; vastu → vastu-consultant; astrologer → astrology
+- professor / lecturer → professor-portfolio; UPSC/SSC → upsc-coaching; JEE/NEET or school tuition → exam-coaching; spoken English/IELTS → spoken-english; coding/robotics for kids → kids-coding
+- footballer / football → football-academy; cricket → cricket-academy; swimming → swimming-classes; karate/MMA → martial-arts; gym/personal trainer → fitness-coaching
+- doctor/dentist → dental-clinic; vet → veterinary-clinic; physio → physiotherapy; skin/hair clinic → dermatology-clinic; eye → eye-clinic; lab → diagnostic-lab
+- CA/tax → ca-tax-firm; lawyer → law-firm; marketing agency → digital-marketing-agency; website/app studio → web-design-studio; software/IT/SaaS → it-software
+- for anything not listed, pick the template whose type of business is closest (same way of selling: classes, appointments, packages, products or bookings).
 Never pick a template just because one word matches — pick what a real website for that niche would look like.
 
 Return:

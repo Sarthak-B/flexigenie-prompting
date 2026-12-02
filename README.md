@@ -44,7 +44,9 @@ Each AI call starts with the next provider in line (Groq model 1, Groq model 2, 
 Check all providers: `/api/generate?health=1`.
 
 
-## Complete niche funnels (18)
+## Complete niche funnels (68)
 `templates/<niche>.html` — astrology, fitness-coaching, yoga-meditation, baking-classes, skincare-brand, real-estate, dental-clinic, stock-trading-course, wedding-photography, interior-design, cloud-kitchen, beauty-salon, exam-coaching, saree-boutique, organic-farm, travel-agency, life-coach, music-academy.
 Each is one self-contained, responsive site with Home, About, Shop, Sales page, Checkout (coupon `GENIE10`, GST, order bump), the FlexiPay **test-mode** gateway (UPI / Card / Netbanking / Wallet) and a Thank-you page.
 Flexi Genie picks them first when the prompt matches (see `ENGINE_MAP` in `index.html`), fills in the brand name, city, contacts, price, colour and AI-rewritten copy through `window.__FG`, and keeps the Landing / Checkout / Thank you tabs in sync with the page.
+
+50 more niche funnels were added (car rental, driving school, pet grooming, vet, dog training, football, cricket, swimming, martial arts, dance, art, kids coding, spoken English, UPSC, professor portfolio, pandit/puja, tarot, vastu, CA/tax, law firm, marketing agency, web studio, IT/software, event planner, makeup, mehendi, tattoo, barbershop, spa, physio, skin clinic, eye clinic, diagnostic lab, nutritionist, therapy, home bakery, café, restaurant, catering, sweet shop, jewellery, menswear, kidswear, candles, perfume, gadget repair, home services, solar, coworking, homestay). Each has its own copy, offer, prices, colours and fonts.
