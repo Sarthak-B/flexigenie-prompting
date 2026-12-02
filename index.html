@@ -1444,6 +1444,8 @@ async function aiRewrite(d, raw, instruction){
   const size = 70, parts = [];
   for(let i=0;i<slots.length;i+=size) parts.push(slots.slice(i,i+size));
   const res = await Promise.allSettled(parts.map(call));
+  // a busy AI sometimes drops a part: ask again once for those parts
+  await Promise.all(res.map(async (r,i)=>{ if(r.status!=="fulfilled" || !r.value || !r.value.texts || !Object.keys(r.value.texts).length){ try{ res[i] = {status:"fulfilled", value: await call(parts[i])}; }catch(e){} } }));
   const out = {}; let color = "";
   res.forEach(r=>{ if(r.status!=="fulfilled" || !r.value) return; const j=r.value; if(j.color && !color) color=j.color;
     if(j.texts) Object.keys(j.texts).forEach(k=>{ const v=j.texts[k]; const sl=slots[+k]; if(typeof v==="string" && v.trim() && sl && v.trim()!==String(sl[2]).trim()) out[isEng ? P.slots[+k][3] : k]=v.trim().slice(0,320); }); });
@@ -1565,7 +1567,11 @@ async function startBuild(prompt, title){
   const aiP = aiPlan(prompt).then(a=>a, ()=>null);
   const s1=addStep(box,"Understanding your business","Reading your request…");
   const ai = (await Promise.all([aiP, sleep(900)]))[0];
-  if(ai){ d = mergeAI(d, ai, prompt); }
+  if(ai){
+    // keep a complete funnel site when the AI picks an older, simpler template for a niche we cover
+    if(ai.template && TPL[ai.template] && !TPL[ai.template].engine){ const loc = pickTemplate(prompt); if(loc.score>0 && TPL[loc.t] && TPL[loc.t].engine) ai.template = loc.t; }
+    d = mergeAI(d, ai, prompt);
+  }
   d.prompt = prompt;
   const T = TPL[d.template];
   const tplP = fetchTemplate(d.template).catch(e=>e);
