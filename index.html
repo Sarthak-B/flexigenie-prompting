@@ -212,6 +212,7 @@ svg{display:block;flex:none}
   .foot{font-size:11.5px}
   .fab{display:none}
 }
+.cnew{border:1px solid #dfe3e8;background:#fff;border-radius:999px;padding:7px 12px;font-size:12.5px;font-weight:600;font-family:inherit;color:#3f9b47;cursor:pointer}.cnew:hover{background:#f1f8f2}
 </style>
 </head>
 <body>
@@ -283,7 +284,7 @@ svg{display:block;flex:none}
           <div class="composer">
             <div class="cbox">
               <textarea id="editIn" rows="1" placeholder="Ask for a change…" maxlength="400" style="padding-left:0"></textarea>
-              <div class="crow"><button class="cplus" data-lock="Attachments"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg></button><button class="csend" id="editSend" aria-label="Send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
+              <div class="crow"><button class="cnew" id="newChat2" title="Start a new chat for a new website">+ New website</button><button class="cplus" data-lock="Attachments" style="display:none"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 5v14M5 12h14"/></svg></button><button class="csend" id="editSend" aria-label="Send"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 19V5M6 11l6-6 6 6"/></svg></button></div>
             </div>
           </div>
         </div>
@@ -351,7 +352,7 @@ const CONFIG = {
   API_TIMEOUT_MS: 7000,                 // if Groq is slower than this, the built-in builder takes over
   REWRITE_TIMEOUT_MS: 14000,            // time allowed for Groq to rewrite the page text
   PHOTOS: true,                         // swap the template photos for free stock photos that match the business
-  DEMO_BUILDS: 5,
+  DEMO_BUILDS: Infinity,              // no cap on builds
   DOMAIN: "flexifunnels.site",
   CTA_TEXT: "Register for the 1 Lakh Business Webinar →",
   PUBLISH_TITLE: "{name} is ready to go live!",
@@ -444,7 +445,7 @@ const CITIES = ["Mumbai","Delhi","New Delhi","Bengaluru","Bangalore","Hyderabad"
    STATE
    ========================================================= */
 const S = { mode:"site", builds:0, sites:[], current:null, page:0, busy:false };
-try{ const raw = localStorage.getItem("ff1l_genie_v2"); if(raw){ const o = JSON.parse(raw); S.builds = o.builds||0; S.sites = Array.isArray(o.sites)?o.sites.slice(0,12):[]; } }catch(e){}
+try{ const raw = localStorage.getItem("ff1l_genie_v2"); if(raw){ const o = JSON.parse(raw); S.builds = o.builds||0; S.sites = Array.isArray(o.sites)?o.sites.slice(0,40):[]; } }catch(e){}
 function save(){ try{ localStorage.setItem("ff1l_genie_v2", JSON.stringify({builds:S.builds, sites:S.sites})); }catch(e){} }
 
 const $ = s => document.querySelector(s);
@@ -1435,7 +1436,7 @@ async function aiRewrite(d, raw, instruction){
     if(!r.ok) throw new Error("api "+r.status);
     const j = await r.json();
     const out = {};
-    if(j && j.texts) Object.keys(j.texts).forEach(k=>{ const v=j.texts[k]; if(typeof v==="string" && v.trim() && P.slots[+k]) out[isEng ? P.slots[+k][3] : k]=v.trim().slice(0,320); });
+    if(j && j.texts) Object.keys(j.texts).forEach(k=>{ const v=j.texts[k]; if(typeof v==="string" && v.trim() && P.slots[+k] && v.trim()!==String(slots[+k][2]).trim()) out[isEng ? P.slots[+k][3] : k]=v.trim().slice(0,320); });
     return { texts: out, color: j && j.color };
   } finally { clearTimeout(tm); }
 }
@@ -1485,8 +1486,7 @@ function renderPick(){
   $("#pickList").innerHTML = SAMPLE_CHATS.slice(0,3).map(c=>`<button class="prow" data-sample="${esc(c.t)}"><div><b>${esc(c.t)}</b><span>${esc(c.ago)}</span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l7 7-7 7"/><path d="M21 12H9a6 6 0 00-6 6"/></svg></button>`).join("");
 }
 function renderCredits(){
-  const left = Math.max(0, CONFIG.DEMO_BUILDS - S.builds);
-  $$(".credTxt").forEach(e=>e.textContent = left>0 ? `${left} demo builds left` : "Demo limit reached");
+  $$(".credTxt").forEach(e=>e.textContent = "Unlimited builds");
 }
 
 /* =========================================================
@@ -1543,7 +1543,6 @@ async function startBuild(prompt, title){
   prompt=(prompt||"").trim();
   if(prompt.length<4){ toast("Tell Flexi Genie what to build — e.g. “Gym website in Dehradun called Iron Temple”"); $("#prompt").focus(); return; }
   if(S.busy) return;
-  if(S.builds >= CONFIG.DEMO_BUILDS){ openModal("limit"); return; }
   S.page=0; S.current=null;
   $("#thread").innerHTML=""; $("#skel").classList.remove("gone"); $("#site").srcdoc="<html><body></body></html>"; $("#urlTxt").textContent="building…";
   $("#browser").classList.remove("mob"); $$("[data-dev]").forEach(b=>b.classList.toggle("on",b.dataset.dev==="desk"));
@@ -1579,8 +1578,14 @@ async function startBuild(prompt, title){
   const s5=addStep(box,"Connecting your funnel","Buttons → checkout → thank-you page"); await sleep(800); doneStep(s5,["Connected"]);
   S.builds++;
   const rec={id:Date.now(), prompt, title:title||d.businessName, data:d};
-  S.sites.unshift(rec); S.sites=S.sites.slice(0,12); S.current._id=rec.id; save();
-  renderChats(); renderCredits(); setBusy(false); quickChips();
+  S.sites.unshift(rec); S.sites=S.sites.slice(0,40); S.current._id=rec.id; save();
+  renderChats(); renderCredits(); setBusy(false); quickChips(); saveChat();
+}
+function saveChat(){
+  if(!S.current) return;
+  const rec=S.sites.find(s=>s.id===S.current._id); if(!rec) return;
+  rec.data=S.current; rec.page=S.page; rec.thread=$("#thread").innerHTML.slice(-80000); rec.ts=Date.now();
+  save();
 }
 function looksLikeNewBuild(text){
   const t=text.toLowerCase();
@@ -1591,40 +1596,77 @@ function looksLikeNewBuild(text){
 }
 async function applyEdit(text){
   text=(text||"").trim(); if(!text||!S.current||S.busy) return;
-  if(looksLikeNewBuild(text)){ $("#editIn").value=""; return startBuild(text); }
-  $("#editIn").value=""; userMsg(text);
-  if(/checkout/i.test(text) && text.length<30){ await loadSite(S.current,1); botMsg("Here's your checkout page — it's connected to every buy/book button on your landing page."); return; }
+  $("#editIn").value=""; autoGrow($("#editIn")); $("#editSend").classList.remove("go");
+  userMsg(text);
+  const low=text.toLowerCase();
+  const go = /checkout/.test(low) && text.length<40 ? 1 : /thank/.test(low) && text.length<40 ? 2 : /landing|home ?page/.test(low) && text.length<40 ? 0 : -1;
+  if(go>=0 && /^(show|open|go|take|see|view)/.test(low)){ await loadSite(S.current,go); botMsg(["Here's your landing page.","Here's your checkout page — every buy/book button on the site leads here.","Here's your thank-you page — buyers land here after paying."][go]); saveChat(); return; }
   setBusy(true);
-  const box=stepsBox(); const st=addStep(box,"Updating your pages", text.length>44?text.slice(0,44)+"…":text);
-  let d = planSite(text, S.current); let changed=false;
-  const ai = await aiPlan(text, S.current).then(a=>a, ()=>null);
-  if(ai && ai.intent==="new"){ doneStep(st,["New website"]); setBusy(false); return startBuild(text); }
-  if(ai){
-    const prevT = d.template;
-    d = mergeAI(d, ai, text); changed = true;
-    if(d.template!==prevT){ d.texts=null; d.color=null; d.imgs=null; }
-    try{ const raw = await fetchTemplate(d.template); const rw = await aiRewrite(d, raw, text); if(Object.keys(rw.texts).length>0){ d.texts = Object.assign({}, d.texts||{}, rw.texts); if(rw.color && colourOK(d.template, rw.color)) d.color = rw.color; } }catch(e){}
+  const prev=S.current;
+  const box=stepsBox();
+  const st=addStep(box,"Understanding your request", text.length>60?text.slice(0,60)+"…":text);
+  const ai = await aiPlan(text, prev).then(a=>a, ()=>null);
+  const local = pickTemplate(text);
+  const redesign = ai ? (ai.intent==="new" || (ai.template && TPL[ai.template] && ai.template!==prev.template && /\b(design|template|layout|style|switch|instead|different|another)\b/i.test(text)))
+                      : (looksLikeNewBuild(text) && local.score>0 && local.t!==prev.template);
+  let d, notes=[];
+  if(redesign){
+    // a different website was asked for: rebuild it right here, in the same chat
+    d = planSite(text);
+    if(ai){ const a={...ai}; if(a.intent!=="new" && a.template){ d.template=a.template; d.kind=TPL[a.template].kind; d.native=false; d.kw=false; } d = mergeAI(d, a, text); }
+    if(!detectName(text) && !(ai && ai.intent==="new")) d.businessName = prev.businessName;
+    d.prompt = (prev.prompt||"") + " | " + text;
+    doneStep(st,["New design: "+TPL[d.template].label]);
+    notes.push("rebuilt it with the <b>"+esc(TPL[d.template].label)+"</b> design");
+  } else {
+    d = planSite(text, prev);
+    if(ai){ d = mergeAI(d, {...ai, template: d.template}, text); }
+    doneStep(st, ai ? ["Analysed with Flexi Genie AI"] : ["Quick edit"]);
   }
-  const nm = text.match(/(?:rename(?: it)?|change (?:the )?(?:business |brand )?name|name)\s*(?:to|as|:)\s*["“']?([^"”']{2,40})["”']?\s*$/i); if(nm){ d.businessName=nm[1].trim(); changed=true; }
-  const hl = text.match(/headline\s*(?:to|as|:)\s*["“']?([^"”']{4,90})["”']?\s*$/i);
-  if(hl){ d.h1=hl[1].trim(); changed=true; }
-  else if(!ai && /headline/i.test(text)){ d.h1 = d.h1 ? d.h1 : (d.services&&d.services[0] ? `${d.services[0]}, done right.` : `${d.businessName}. Made for you.`); if(S.current.h1===d.h1) d.h1 = `The ${d.city?d.city+"'s ":""}favourite ${TPL[d.template].label.split(" ")[0].toLowerCase()} spot.`; changed=true; }
-  const before=JSON.stringify(S.current), after=JSON.stringify(d);
-  if(before!==after) changed=true;
-  if(/whatsapp|number|phone/i.test(text) && !d.phone){ doneStep(st,["Need your number"]); setBusy(false); botMsg("Sure — type your WhatsApp number (e.g. <b>98765 43210</b>) and I'll connect it to every WhatsApp and call button."); return; }
-  if(d.texts && S.current.businessName && d.businessName!==S.current.businessName){ const o=S.current.businessName, re=new RegExp(o.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"); Object.keys(d.texts).forEach(k=>{ d.texts[k]=String(d.texts[k]).replace(re,d.businessName); }); }
-  d._id=S.current._id; S.current=d;
-  const rec=S.sites.find(s=>s.id===d._id); if(rec){ rec.data=d; save(); }
-  await loadSite(d, S.page); await sleep(500);
-  doneStep(st,[changed?"Updated":"No change"]); setBusy(false);
-  botMsg(changed ? "Updated ✨ Anything else you'd like to change?" : "That kind of change (layout, sections, images) is available in the full Flexi Genie. In this demo you can change your name, city, headline, services, price, offer and contact details.");
+  const nm = text.match(/(?:rename(?: it)?|change (?:the )?(?:business |brand )?name|name it|call it)\s*(?:to|as|:)?\s*["“']?([^"”'.,]{2,40})["”']?\s*$/i); if(nm){ d.businessName=nm[1].trim(); }
+  const hl = text.match(/headline\s*(?:to|as|:)\s*["“']?([^"”']{4,90})["”']?\s*$/i); if(hl){ d.h1=hl[1].trim(); if(d.texts){ d.texts={...d.texts}; delete d.texts["hero.title"]; } }
+  const cw = Object.keys(COLOR_WORDS).find(c=>new RegExp("\\b"+c+"\\b","i").test(text)); if(cw && !ai && /colou?r|theme|make it|change/i.test(text)) d.color = COLOR_WORDS[cw];
+  if(/whatsapp|number|phone/i.test(text) && !d.phone){ doneStep(st,["Need your number"]); setBusy(false); botMsg("Sure — type your WhatsApp number (e.g. <b>98765 43210</b>) and I'll connect it to every WhatsApp and call button."); saveChat(); return; }
+  const s2=addStep(box, redesign ? "Rebuilding your website" : "Editing your website", redesign ? "New design, same chat" : "Changing only what you asked for");
+  let nChanged=0;
+  if(ai){
+    try{
+      const raw = await fetchTemplate(d.template);
+      if(redesign){ d.texts=null; d.imgs=null; }
+      const rw = await aiRewrite(d, raw, redesign ? "" : text);
+      nChanged = Object.keys(rw.texts).length;
+      if(nChanged) d.texts = Object.assign({}, redesign ? {} : (d.texts||{}), rw.texts);
+      if(rw.color && colourOK(d.template, rw.color) && (redesign || /colou?r|theme|brand|dark|light|bright/i.test(text))) d.color = rw.color;
+    }catch(e){}
+  }
+  if(d.texts && prev.businessName && d.businessName!==prev.businessName){ const re=new RegExp(prev.businessName.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"); Object.keys(d.texts).forEach(k=>{ d.texts[k]=String(d.texts[k]).replace(re,d.businessName); }); }
+  if(!redesign){
+    if(d.businessName!==prev.businessName) notes.push("renamed it to <b>"+esc(d.businessName)+"</b>");
+    if(d.color && d.color!==prev.color) notes.push("changed the brand colour to <b>"+esc(d.color)+"</b>");
+    if(d.price && d.price!==prev.price) notes.push("set the price to <b>"+esc(d.price)+"</b>");
+    if(d.offer && d.offer!==prev.offer) notes.push("added the offer “"+esc(d.offer)+"”");
+    if(d.phone && d.phone!==prev.phone) notes.push("connected your WhatsApp");
+    if(d.city && d.city!==prev.city) notes.push("set the location to <b>"+esc(d.city)+"</b>");
+    if(d.h1 && d.h1!==prev.h1 && !nChanged) notes.push("changed the headline");
+    if(nChanged) notes.push("rewrote "+nChanged+" section"+(nChanged>1?"s":""));
+  }
+  const changed = JSON.stringify({...d,_id:0})!==JSON.stringify({...prev,_id:0});
+  d._id=prev._id; S.current=d;
+  await loadSite(d, redesign?0:S.page); await sleep(400);
+  doneStep(s2,[changed?"Updated":"No change"]);
+  setBusy(false);
+  botMsg(changed ? `Done ✨ I ${notes.length?notes.join(", "):"updated your website"}. Check the preview — what should I change next?`
+                 : "I couldn't find anything to change for that. Try “make the headline about weight loss”, “change the price to ₹1,499”, “add a 20% Diwali offer” or “make it dark blue”.");
+  const rec=S.sites.find(s=>s.id===d._id); if(rec) rec.title=d.businessName;
+  renderChats(); saveChat();
 }
 function openSaved(id){
   const rec=S.sites.find(s=>String(s.id)===String(id)); if(!rec || !rec.data || !TPL[rec.data.template]) return;
   S.current={...rec.data,_id:rec.id};
   $("#thread").innerHTML=""; enterBuild(); setBusy(false);
-  userMsg(rec.prompt); botMsg(`Here's <b>${esc(rec.data.businessName)}</b> again. Ask for any change, or press <b>Publish</b>.`);
-  $("#skel").classList.add("gone"); loadSite(S.current,0); renderChats();
+  if(rec.thread){ $("#thread").innerHTML=rec.thread; scrollThread(); }
+  else { userMsg(rec.prompt); botMsg(`Here's <b>${esc(rec.data.businessName)}</b> again. Ask for any change, or press <b>Publish</b>.`); }
+  $("#skel").classList.add("gone"); loadSite(S.current,rec.page||0); renderChats();
 }
 
 /* =========================================================
@@ -1661,7 +1703,7 @@ $("#goBtn").onclick=()=>startBuild($("#prompt").value);
 $("#editIn").addEventListener("input",e=>{ autoGrow(e.target); $("#editSend").classList.toggle("go", e.target.value.trim().length>0); });
 $("#editIn").addEventListener("keydown",e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); applyEdit($("#editIn").value); } });
 $("#editSend").onclick=()=>applyEdit($("#editIn").value);
-$("#newChat").onclick=goHome;
+$("#newChat").onclick=goHome; $("#newChat2").onclick=()=>{ if(!S.busy) goHome(); };
 $("#genieTop").onclick=goHome;
 $("#searchIn").addEventListener("input",renderChats);
 $("#pubBtn").onclick=()=>openModal("publish");
