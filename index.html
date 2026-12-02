@@ -1673,6 +1673,8 @@ async function applyEdit(text){
       if(rw.color && colourOK(d.template, rw.color) && (redesign || /colou?r|theme|brand|dark|light|bright/i.test(text))) d.color = rw.color;
     }catch(e){}
   }
+  // a new headline from the AI plan must show even when the page copy was rewritten earlier
+  if(!redesign && TPL[d.template].engine && d.texts && d.h1 && d.h1!==prev.h1 && /headline|title|heading/i.test(text) && !(nChanged && d.texts["hero.title"]!==(prev.texts||{})["hero.title"])){ d.texts={...d.texts, "hero.title": d.h1}; nChanged=nChanged||1; }
   if(d.texts && prev.businessName && d.businessName!==prev.businessName){ const re=new RegExp(prev.businessName.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"); Object.keys(d.texts).forEach(k=>{ d.texts[k]=String(d.texts[k]).replace(re,d.businessName); }); }
   if(!redesign){
     if(d.businessName!==prev.businessName) notes.push("renamed it to <b>"+esc(d.businessName)+"</b>");
