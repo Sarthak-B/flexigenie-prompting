@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TradeSense Academy · Stock Market Course</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+:root{
+  --bg:#0a0f14; --surface:#111922; --ink:#e8f0f2; --muted:#8aa0ab; --line:#1f2c38;
+  --accent:#16c784; --accent-2:#3b82f6; --on-accent:#04110b; --dark:#05080b;
+  --display:'Space Grotesk',system-ui,sans-serif; --body:'Inter',system-ui,sans-serif;
+  --radius:8px; --card:calc(8px + 10px);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--body);background:var(--bg);color:var(--ink);font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit;text-decoration:none}
+button{font:inherit;cursor:pointer;border:none;background:none;color:inherit}
+input,select,textarea{font:inherit;color:inherit}
+h1,h2,h3,h4{font-family:var(--display);line-height:1.1;letter-spacing:-.01em;font-weight:700}
+.wrap{width:min(1140px,calc(100% - 48px));margin:0 auto}
+.eyebrow{font-size:12px;letter-spacing:.16em;text-transform:uppercase;font-weight:700;color:var(--accent)}
+.btn{display:inline-flex;align-items:center;gap:10px;padding:15px 28px;border-radius:var(--radius);background:var(--accent);color:var(--on-accent);font-weight:700;font-size:15px;transition:transform .2s,box-shadow .2s,background .2s;box-shadow:0 10px 24px -10px var(--accent)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 30px -12px var(--accent)}
+.btn.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.btn.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--ink)}
+.btn.big{padding:19px 36px;font-size:17px}
+.btn.block{width:100%;justify-content:center}
+
+/* demo ribbon */
+.demo-ribbon{background:var(--dark);color:#fff;font-size:12.5px;text-align:center;padding:7px;letter-spacing:.03em}
+.demo-ribbon b{color:var(--accent-2)}
+
+/* nav */
+header.nav{position:sticky;top:0;z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;height:76px;gap:40px}
+.logo{display:flex;align-items:center;gap:12px;font-family:var(--display);font-size:23px;font-weight:700}
+.logo-mark{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:var(--accent);color:var(--on-accent);font-size:21px}
+.nav ul{display:flex;gap:30px;list-style:none;margin-left:auto}
+.nav ul a{font-weight:600;font-size:15px;color:var(--muted);transition:color .2s;position:relative;padding:6px 0}
+.nav ul a:hover,.nav ul a.on{color:var(--ink)}
+.nav ul a.on::after{content:"";position:absolute;left:0;right:0;bottom:-2px;height:2px;background:var(--accent);border-radius:2px}
+.cart-pill{display:flex;align-items:center;gap:8px;font-weight:700;font-size:14px;padding:10px 18px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+
+/* views */
+.view{display:none;animation:fade .45s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+section{padding:96px 0}
+.sec-head{max-width:680px;margin-bottom:52px}
+.sec-head.center{margin-left:auto;margin-right:auto;text-align:center}
+.sec-head h2{font-size:46px;margin:12px 0 16px}
+.sec-head p{color:var(--muted);font-size:18px}
+
+/* hero variants */
+.hero{padding:84px 0 96px;position:relative;overflow:hidden}
+.hero .grid{display:grid;grid-template-columns:1.08fr .92fr;gap:64px;align-items:center}
+.hero h1{font-size:68px;margin:18px 0 22px}
+.hero h1 em{font-style:normal;color:var(--accent)}
+.hero p.lead{font-size:20px;color:var(--muted);max-width:540px;margin-bottom:34px}
+.hero .ctas{display:flex;gap:14px;align-items:center}
+.hero .trust{display:flex;gap:28px;margin-top:40px;color:var(--muted);font-size:14px}
+.hero .trust b{display:block;font-family:var(--display);font-size:28px;color:var(--ink)}
+.art{position:relative;height:500px}
+.art .blob{position:absolute;inset:20px 10px 0 30px;border-radius:20px;background:radial-gradient(circle at 30% 25%,var(--accent-2),transparent 60%),linear-gradient(145deg,var(--accent),var(--dark));box-shadow:0 40px 80px -40px var(--dark)}
+.art .big-emoji{position:absolute;left:50%;top:48%;transform:translate(-50%,-50%);font-size:170px;filter:drop-shadow(0 20px 30px rgba(0,0,0,.25))}
+.art .chip{position:absolute;background:var(--surface);color:var(--ink);border-radius:16px;padding:14px 18px;box-shadow:0 20px 40px -18px rgba(0,0,0,.35);font-size:14px;display:flex;gap:12px;align-items:center;animation:float 6s ease-in-out infinite}
+.art .chip i{font-style:normal;font-size:26px}
+.art .chip b{display:block;font-size:15px}
+.art .chip small{color:var(--muted)}
+.art .c1{left:-10px;top:70px}
+.art .c2{right:-14px;top:210px;animation-delay:-2s}
+.art .c3{left:40px;bottom:20px;animation-delay:-4s}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+.hero.centered .grid{grid-template-columns:1fr;text-align:center}
+.hero.centered p.lead{margin-left:auto;margin-right:auto}
+.hero.centered .ctas,.hero.centered .trust{justify-content:center}
+.hero.centered .art{height:340px;max-width:900px;margin:10px auto 0;width:100%}
+.hero.centered .art .blob{border-radius:28px}
+.hero.centered h1{font-size:78px;max-width:950px;margin-left:auto;margin-right:auto}
+.hero.dark{background:var(--dark);color:#fff}
+.hero.dark p.lead,.hero.dark .trust{color:rgba(255,255,255,.72)}
+.hero.dark .trust b{color:#fff}
+.hero.dark .btn.ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.hero.dark .art .blob{background:radial-gradient(circle at 30% 25%,var(--accent-2),transparent 60%),linear-gradient(145deg,var(--accent),#000)}
+
+/* marquee */
+.marquee{background:var(--accent);color:var(--on-accent);overflow:hidden;white-space:nowrap;padding:16px 0;font-family:var(--display);font-size:20px}
+.marquee .track{display:inline-block;animation:mq 30s linear infinite}
+.marquee span{margin:0 28px}
+@keyframes mq{to{transform:translateX(-50%)}}
+
+/* cards */
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{background:var(--surface);border-radius:var(--card);padding:30px;box-shadow:inset 0 0 0 1px var(--line);transition:transform .25s,box-shadow .25s;display:flex;flex-direction:column}
+.card:hover{transform:translateY(-6px);box-shadow:inset 0 0 0 1px var(--line),0 30px 50px -30px rgba(0,0,0,.35)}
+.card .ico{width:58px;height:58px;border-radius:16px;display:grid;place-items:center;font-size:30px;background:color-mix(in srgb,var(--accent) 14%,transparent);margin-bottom:22px}
+.card h3{font-size:23px;margin-bottom:10px}
+.card p{color:var(--muted);font-size:15.5px}
+
+/* product cards */
+.products{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.product{background:var(--surface);border-radius:var(--card);overflow:hidden;box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;transition:transform .25s,box-shadow .25s}
+.product:hover{transform:translateY(-6px);box-shadow:inset 0 0 0 1px var(--line),0 30px 50px -30px rgba(0,0,0,.35)}
+.product .thumb{height:200px;display:grid;place-items:center;font-size:84px;position:relative}
+.product .tag{position:absolute;top:16px;left:16px;background:var(--surface);color:var(--ink);font-size:12px;font-weight:700;padding:6px 12px;border-radius:999px}
+.product .body{padding:24px 26px 26px;display:flex;flex-direction:column;flex:1}
+.product h3{font-size:21px;margin-bottom:8px}
+.product p{color:var(--muted);font-size:14.5px;flex:1}
+.product .row{display:flex;justify-content:space-between;align-items:center;margin-top:20px}
+.price{font-family:var(--display);font-size:26px;font-weight:700}
+.price s{font-size:15px;color:var(--muted);font-weight:400;margin-left:6px;font-family:var(--body)}
+.product .btn{padding:12px 20px;font-size:14px}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:22px;counter-reset:s}
+.step{padding:28px;border-radius:var(--card);background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);position:relative}
+.step::before{counter-increment:s;content:"0" counter(s);font-family:var(--display);font-size:44px;color:var(--accent);opacity:.9;display:block;margin-bottom:10px}
+.step h4{font-size:20px;margin-bottom:8px}
+.step p{color:var(--muted);font-size:15px}
+
+/* testimonials */
+.tgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.tcard{background:var(--surface);padding:30px;border-radius:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.stars{color:#f5a524;letter-spacing:2px;margin-bottom:14px}
+.tcard p{font-size:16.5px;margin-bottom:22px}
+.who{display:flex;align-items:center;gap:12px;font-size:14px}
+.av{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:var(--on-accent);background:var(--accent)}
+.who small{display:block;color:var(--muted)}
+
+/* band */
+.band{background:var(--dark);color:#fff;border-radius:var(--card);padding:64px;display:grid;grid-template-columns:1.2fr .8fr;gap:48px;align-items:center;position:relative;overflow:hidden}
+.band::after{content:"";position:absolute;right:-80px;top:-80px;width:320px;height:320px;border-radius:50%;background:radial-gradient(circle,var(--accent),transparent 70%);opacity:.55}
+.band h2{font-size:44px;margin:10px 0 14px}
+.band p{color:rgba(255,255,255,.75);font-size:17px}
+.lead-form{position:relative;z-index:1;background:rgba(255,255,255,.08);padding:26px;border-radius:var(--card);display:grid;gap:12px;backdrop-filter:blur(8px)}
+.lead-form input{background:#fff;color:#111;border:none;border-radius:min(var(--radius),14px);padding:14px 16px;font-size:15px}
+
+/* footer */
+footer{background:var(--dark);color:rgba(255,255,255,.72);padding:64px 0 30px;margin-top:40px}
+footer .cols{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
+footer h5{color:#fff;font-size:14px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:16px}
+footer a{display:block;margin-bottom:10px;font-size:15px}
+footer a:hover{color:#fff}
+footer .logo{color:#fff;margin-bottom:14px}
+footer .base{border-top:1px solid rgba(255,255,255,.12);margin-top:44px;padding-top:22px;display:flex;justify-content:space-between;font-size:13px}
+
+/* about */
+.page-hero{padding:80px 0 60px;border-bottom:1px solid var(--line)}
+.page-hero h1{font-size:60px;margin:14px 0 14px;max-width:820px}
+.page-hero p{font-size:19px;color:var(--muted);max-width:660px}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.story p{font-size:17.5px;color:var(--muted);margin-bottom:18px}
+.statbox{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.stat{background:var(--surface);border-radius:var(--card);padding:28px;box-shadow:inset 0 0 0 1px var(--line)}
+.stat b{font-family:var(--display);font-size:44px;color:var(--accent);display:block}
+.team{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+.member{text-align:center;background:var(--surface);padding:30px 20px;border-radius:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.member .av{width:84px;height:84px;font-size:28px;margin:0 auto 16px}
+.member small{color:var(--muted)}
+
+/* sales page */
+.sp-hero{background:var(--dark);color:#fff;padding:90px 0 100px;text-align:center;position:relative;overflow:hidden}
+.sp-hero::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 50% 0%,color-mix(in srgb,var(--accent) 55%,transparent),transparent 60%)}
+.sp-hero .wrap{position:relative}
+.sp-hero .pre{display:inline-block;background:rgba(255,255,255,.1);padding:8px 18px;border-radius:999px;font-size:14px;margin-bottom:24px}
+.sp-hero h1{font-size:64px;max-width:980px;margin:0 auto 22px}
+.sp-hero h1 em{color:var(--accent-2);font-style:normal}
+.sp-hero p{font-size:20px;color:rgba(255,255,255,.75);max-width:720px;margin:0 auto 38px}
+.video{max-width:840px;margin:0 auto 40px;aspect-ratio:16/9;border-radius:22px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 70%,#000),#000);display:grid;place-items:center;position:relative;box-shadow:0 40px 80px -30px rgba(0,0,0,.6);cursor:pointer}
+.video .play{width:96px;height:96px;border-radius:50%;background:#fff;display:grid;place-items:center;font-size:34px;color:var(--accent);box-shadow:0 0 0 14px rgba(255,255,255,.15);transition:transform .2s}
+.video:hover .play{transform:scale(1.08)}
+.video .vlabel{position:absolute;bottom:18px;left:22px;font-size:14px;color:rgba(255,255,255,.8)}
+.pain{display:grid;grid-template-columns:repeat(2,1fr);gap:16px;max-width:900px;margin:0 auto}
+.pain div{background:var(--surface);padding:22px 24px;border-radius:var(--card);box-shadow:inset 0 0 0 1px var(--line);display:flex;gap:14px;font-size:16.5px}
+.pain div::before{content:"✕";color:#d9443f;font-weight:800}
+.modules{display:grid;gap:14px;max-width:900px;margin:0 auto}
+.module{display:grid;grid-template-columns:90px 1fr auto;gap:22px;align-items:center;background:var(--surface);padding:22px 26px;border-radius:var(--card);box-shadow:inset 0 0 0 1px var(--line)}
+.module .n{font-family:var(--display);font-size:15px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.1em}
+.module h4{font-size:20px;margin-bottom:4px}
+.module p{color:var(--muted);font-size:15px}
+.module .val{font-weight:700;color:var(--muted);font-size:14px}
+.bonuses{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.bonus{border:2px dashed color-mix(in srgb,var(--accent) 50%,transparent);border-radius:var(--card);padding:26px;background:color-mix(in srgb,var(--accent) 5%,var(--surface))}
+.bonus .b{font-size:12px;font-weight:800;letter-spacing:.14em;color:var(--accent)}
+.bonus h4{font-size:20px;margin:8px 0}
+.bonus p{color:var(--muted);font-size:15px}
+.bonus .worth{margin-top:12px;font-weight:700;font-size:14px}
+.pricebox{max-width:620px;margin:0 auto;background:var(--surface);border-radius:28px;padding:44px;text-align:center;box-shadow:0 0 0 2px var(--accent),0 40px 80px -40px var(--accent)}
+.pricebox .was{color:var(--muted);text-decoration:line-through;font-size:20px}
+.pricebox .now{font-family:var(--display);font-size:76px;font-weight:700;line-height:1;margin:6px 0 4px}
+.pricebox ul{list-style:none;text-align:left;margin:28px 0;display:grid;gap:10px}
+.pricebox li::before{content:"✓";color:var(--accent);font-weight:800;margin-right:12px}
+.timer{display:flex;gap:10px;justify-content:center;margin:20px 0 6px}
+.timer div{background:var(--dark);color:#fff;border-radius:12px;padding:10px 14px;min-width:70px}
+.timer b{font-family:var(--display);font-size:28px;display:block;line-height:1.1}
+.timer small{font-size:11px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.guarantee{display:flex;gap:28px;align-items:center;max-width:860px;margin:0 auto;background:var(--surface);padding:34px;border-radius:24px;box-shadow:inset 0 0 0 1px var(--line)}
+.seal{flex:none;width:120px;height:120px;border-radius:50%;background:var(--accent);color:var(--on-accent);display:grid;place-items:center;text-align:center;font-family:var(--display);font-weight:700;font-size:15px;line-height:1.15;box-shadow:0 0 0 8px color-mix(in srgb,var(--accent) 20%,transparent)}
+.faq{max-width:860px;margin:0 auto;display:grid;gap:12px}
+.faq details{background:var(--surface);border-radius:var(--card);box-shadow:inset 0 0 0 1px var(--line);padding:0 26px}
+.faq summary{list-style:none;cursor:pointer;padding:22px 0;font-weight:700;font-size:17px;display:flex;justify-content:space-between}
+.faq summary::after{content:"+";font-size:24px;color:var(--accent);transition:transform .2s}
+.faq details[open] summary::after{transform:rotate(45deg)}
+.faq details p{padding-bottom:22px;color:var(--muted)}
+.stickybar{position:fixed;bottom:0;left:0;right:0;background:var(--dark);color:#fff;padding:14px 0;z-index:40;transform:translateY(110%);transition:transform .3s}
+.stickybar.show{transform:none}
+.stickybar .wrap{display:flex;align-items:center;justify-content:space-between}
+
+/* checkout */
+.co{display:grid;grid-template-columns:1.25fr .75fr;gap:40px;padding:56px 0 90px;align-items:start}
+.co h1{font-size:40px;margin-bottom:8px}
+.co .secure{color:var(--muted);margin-bottom:30px;font-size:15px}
+.steps-bar{display:flex;gap:10px;margin-bottom:34px}
+.steps-bar span{flex:1;padding:10px 14px;border-radius:999px;background:var(--surface);box-shadow:inset 0 0 0 1px var(--line);font-size:13px;font-weight:700;color:var(--muted);text-align:center}
+.steps-bar span.on{background:var(--accent);color:var(--on-accent);box-shadow:none}
+.panel{background:var(--surface);border-radius:var(--card);padding:30px;box-shadow:inset 0 0 0 1px var(--line);margin-bottom:22px}
+.panel h3{font-size:21px;margin-bottom:18px}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.fields .full{grid-column:1/-1}
+.field label{display:block;font-size:13px;font-weight:700;margin-bottom:6px;color:var(--muted)}
+.field input,.field select,.field textarea{width:100%;padding:14px 16px;border-radius:min(var(--radius),14px);border:1.5px solid var(--line);background:var(--bg);font-size:15px;transition:border .2s}
+.field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--accent)}
+.field.err input{border-color:#d9443f}
+.bump{display:flex;gap:16px;align-items:flex-start;padding:22px;border-radius:var(--card);border:2px dashed var(--accent);background:color-mix(in srgb,var(--accent) 6%,var(--surface));cursor:pointer}
+.bump input{width:22px;height:22px;accent-color:var(--accent);margin-top:3px;flex:none}
+.bump b{display:block;font-size:16px;margin-bottom:4px}
+.bump .hl{background:#ffe066;color:#111;padding:1px 6px;border-radius:4px;font-weight:800;font-size:13px}
+.summary{position:sticky;top:100px}
+.sum-item{display:flex;gap:16px;align-items:center;padding-bottom:18px;border-bottom:1px solid var(--line);margin-bottom:18px}
+.sum-item .th{width:70px;height:70px;border-radius:16px;display:grid;place-items:center;font-size:36px;flex:none}
+.sum-item b{display:block;font-size:16px}
+.sum-item small{color:var(--muted)}
+.line{display:flex;justify-content:space-between;margin-bottom:10px;font-size:15px}
+.line.total{font-size:20px;font-weight:800;border-top:1px solid var(--line);padding-top:14px;margin-top:14px}
+.coupon{display:flex;gap:8px;margin:16px 0}
+.coupon input{flex:1;padding:12px 14px;border-radius:min(var(--radius),14px);border:1.5px dashed var(--line);background:var(--bg)}
+.coupon button{padding:0 18px;border-radius:var(--radius);background:var(--ink);color:var(--bg);font-weight:700}
+.msg{font-size:13px;margin-top:-6px;margin-bottom:10px}
+.badges{display:flex;justify-content:center;gap:16px;margin-top:18px;color:var(--muted);font-size:12.5px}
+
+/* gateway modal (demo) */
+.gw-back{position:fixed;inset:0;overflow-y:auto;padding:16px 0;background:rgba(10,12,20,.62);backdrop-filter:blur(6px);z-index:100;display:none;place-items:center}
+.gw-back.on{display:grid;animation:fade .25s}
+.gw{width:720px;height:480px;background:#fff;color:#1b1f2a;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:250px 1fr;box-shadow:0 50px 100px -30px rgba(0,0,0,.6);font-family:Inter,system-ui,sans-serif}
+.gw-side{background:#14172a;color:#fff;padding:26px;display:flex;flex-direction:column}
+.gw-side .gwlogo{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center}
+.gw-side .gwlogo span{background:#4f7cff;border-radius:8px;width:28px;height:28px;display:grid;place-items:center;font-size:14px}
+.gw-side .merchant{margin-top:30px;font-size:13px;opacity:.7}
+.gw-side .mname{font-size:17px;font-weight:700;margin-top:2px}
+.gw-side .amt{margin-top:24px;font-size:13px;opacity:.7}
+.gw-side .amtv{font-size:32px;font-weight:800}
+.gw-side .testmode{margin-top:auto;background:#ffb020;color:#111;font-size:11.5px;font-weight:800;padding:8px 10px;border-radius:8px;line-height:1.35}
+.gw-main{padding:24px 28px;display:flex;flex-direction:column;position:relative}
+.gw-main h4{font-family:Inter,system-ui,sans-serif;font-size:15px;color:#6b7280;font-weight:600;margin-bottom:12px}
+.gw-tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:18px}
+.gw-tabs button{border:1.5px solid #e5e7eb;border-radius:10px;padding:10px 4px;font-size:13px;font-weight:700;color:#374151}
+.gw-tabs button.on{border-color:#4f7cff;background:#eef2ff;color:#2f55d4}
+.gw-pane{display:none}.gw-pane.on{display:block}
+.gw-pane input,.gw-pane select{width:100%;border:1.5px solid #e5e7eb;border-radius:10px;padding:12px 14px;font-size:14.5px;margin-bottom:10px;background:#fafbff;color:#111}
+.gw-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.upi-apps{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:12px}
+.upi-apps div{border:1.5px solid #e5e7eb;border-radius:10px;padding:12px 0;text-align:center;font-size:12px;font-weight:700;cursor:pointer}
+.upi-apps div.on{border-color:#4f7cff;background:#eef2ff}
+.upi-apps i{display:block;font-style:normal;font-size:22px}
+.qr{display:flex;gap:16px;align-items:center;font-size:13px;color:#6b7280}
+.qr .q{width:96px;height:96px;flex:none;background:
+ conic-gradient(#111 25%,#fff 0 50%,#111 0 75%,#fff 0) 0 0/16px 16px;border:6px solid #fff;outline:1.5px solid #e5e7eb;border-radius:8px}
+.banks{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.banks div{border:1.5px solid #e5e7eb;border-radius:10px;padding:12px;font-size:13px;font-weight:700;cursor:pointer;text-align:center}
+.banks div.on{border-color:#4f7cff;background:#eef2ff}
+.gw-pay{margin-top:auto;background:#4f7cff;color:#fff;border-radius:12px;padding:15px;font-weight:800;font-size:16px}
+.gw-close{position:absolute;top:16px;right:18px;font-size:22px;color:#9ca3af}
+.gw-state{position:absolute;inset:0;background:#fff;display:none;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:30px}
+.gw-state.on{display:flex}
+.spinner{width:64px;height:64px;border-radius:50%;border:6px solid #e5e7eb;border-top-color:#4f7cff;animation:spin 1s linear infinite;margin-bottom:22px}
+@keyframes spin{to{transform:rotate(360deg)}}
+.tick{width:84px;height:84px;border-radius:50%;background:#17b26a;color:#fff;display:grid;place-items:center;font-size:44px;margin-bottom:18px;animation:pop .4s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.3)}to{transform:scale(1)}}
+
+/* thanks */
+.thanks{text-align:center;padding:100px 0}
+.thanks .tick{margin:0 auto 26px}
+.thanks h1{font-size:56px;margin-bottom:14px}
+.receipt{max-width:560px;margin:34px auto;background:var(--surface);border-radius:22px;padding:30px;text-align:left;box-shadow:inset 0 0 0 1px var(--line)}
+.next{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;max-width:900px;margin:30px auto 0;text-align:left}
+
+/* contact */
+.contact-grid{display:grid;grid-template-columns:.9fr 1.1fr;gap:48px;padding:60px 0 90px}
+.info-line{display:flex;gap:16px;align-items:center;padding:20px 0;border-bottom:1px solid var(--line)}
+.info-line i{font-style:normal;font-size:24px;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--accent) 14%,transparent)}
+.info-line small{color:var(--muted);display:block}
+.map{height:220px;border-radius:20px;margin-top:26px;background:
+ linear-gradient(90deg,transparent 49%,rgba(0,0,0,.06) 50%,transparent 51%) 0 0/60px 60px,
+ linear-gradient(0deg,transparent 49%,rgba(0,0,0,.06) 50%,transparent 51%) 0 0/60px 60px,
+ color-mix(in srgb,var(--accent) 10%,var(--surface));position:relative;box-shadow:inset 0 0 0 1px var(--line)}
+.map::after{content:"📍";position:absolute;left:50%;top:45%;font-size:44px;transform:translate(-50%,-50%)}
+
+/* toast */
+.toast{position:fixed;left:50%;bottom:30px;transform:translate(-50%,140%);opacity:0;visibility:hidden;background:var(--ink);color:var(--bg);padding:14px 22px;border-radius:14px;font-weight:600;z-index:200;transition:transform .35s,opacity .35s,visibility .35s;box-shadow:0 20px 40px -10px rgba(0,0,0,.4)}
+.toast.on{transform:translate(-50%,0);opacity:1;visibility:visible}
+.reveal{opacity:0;transform:translateY(24px);transition:opacity .7s,transform .7s}
+.reveal.in{opacity:1;transform:none}
+
+@media(max-width:1060px){
+.hero .grid,.split,.co,.contact-grid,.band{grid-template-columns:1fr!important}.hero h1{font-size:54px}.hero.centered h1{font-size:58px}.art{height:380px}
+.cards,.products,.tgrid,.bonuses,.steps,.team{grid-template-columns:repeat(2,1fr)}footer .cols{grid-template-columns:repeat(2,1fr)}
+.nav .wrap{gap:18px}.nav ul{gap:18px}.nav ul a{font-size:14px}.summary{position:static}.sp-hero h1{font-size:50px}.page-hero h1{font-size:46px}.gw{width:94vw}}
+@media(max-width:760px){
+body{font-size:15px}.nav .wrap{flex-wrap:wrap;height:auto;padding:12px 0;gap:10px}.nav ul{order:3;width:100%;overflow-x:auto;gap:20px;margin:0;padding-bottom:4px}.nav ul a{white-space:nowrap}
+.logo{font-size:19px}.logo-mark{width:34px;height:34px}.cart-pill{margin-left:auto;padding:8px 12px;font-size:12px}
+section{padding:56px 0}.hero{padding:44px 0 56px}footer .cols{grid-template-columns:1fr!important;gap:28px}
+.hero h1,.hero.centered h1{font-size:40px}.hero p.lead{font-size:17px}.hero .ctas{flex-wrap:wrap}.hero .trust{gap:18px;flex-wrap:wrap}
+.art,.hero.centered .art{height:300px}.art .big-emoji{font-size:110px}.art .c2{right:0}.art .chip{font-size:12px;padding:10px 12px}
+.sec-head h2,.band h2{font-size:32px}.cards,.products,.steps,.tgrid,.team,.bonuses,.pain,.next,.statbox,.fields{grid-template-columns:1fr!important}
+.sec-head[style*="space-between"]{flex-direction:column;align-items:flex-start!important;gap:14px}
+.band{padding:32px}.page-hero h1,.sp-hero h1,.thanks h1{font-size:36px}.sp-hero{padding:56px 0 64px}.sp-hero p{font-size:17px}
+.module{grid-template-columns:1fr}.pricebox{padding:28px}.pricebox .now{font-size:54px}.guarantee{flex-direction:column;text-align:center}
+.steps-bar{flex-wrap:wrap}.co h1{font-size:32px}
+.gw{width:94vw;height:auto;grid-template-columns:1fr;margin:auto}.gw-side{padding:16px 18px}.gw-side .amtv{font-size:30px}.gw-side .merchant,.gw-side .amt{margin-top:8px}.gw-side .testmode{margin-top:10px}.gw-main{min-height:420px}
+footer .base{flex-direction:column;gap:6px}.stickybar .wrap{gap:10px}.stickybar .btn{padding:12px 16px;font-size:13px}.marquee{font-size:16px}}
+
+</style>
+</head>
+<body>
+<div class="demo-ribbon">Built with <b>Flexi Genie</b> · sample content · payments run in test mode</div>
+<header class="nav"><div class="wrap">
+  <a href="#/home" class="logo"><span class="logo-mark" id="logoMark"></span><span id="logoName"></span></a>
+  <ul id="navLinks"></ul>
+  <a href="#/checkout" class="cart-pill" id="cartPill">🛒 <span id="cartLabel">Checkout</span></a>
+</div></header>
+
+<main>
+  <div class="view" id="v-home"></div>
+  <div class="view" id="v-about"></div>
+  <div class="view" id="v-shop"></div>
+  <div class="view" id="v-offer"></div>
+  <div class="view" id="v-checkout"></div>
+  <div class="view" id="v-thanks"></div>
+  <div class="view" id="v-contact"></div>
+</main>
+
+<footer><div class="wrap">
+  <div class="cols">
+    <div><div class="logo"><span class="logo-mark" id="fLogoMark"></span><span id="fLogoName"></span></div><p id="fAbout" style="font-size:15px;max-width:320px"></p></div>
+    <div><h5>Explore</h5><a href="#/home">Home</a><a href="#/about">About</a><a href="#/shop" id="fShop"></a><a href="#/offer" id="fOffer"></a></div>
+    <div><h5>Help</h5><a href="#/contact">Contact</a><a href="#/offer" data-faq="1">FAQs</a><a href="#/checkout">Checkout</a><a href="#/contact">Refund policy</a></div>
+    <div><h5>Reach us</h5><a href="#/contact" id="fPhone"></a><a href="#/contact" id="fEmail"></a><a href="#/contact" id="fCity"></a></div>
+  </div>
+  <div class="base"><span id="fCopy"></span><span>Built with Flexi Genie · Demo</span></div>
+</div></footer>
+
+<div class="stickybar" id="stickybar"><div class="wrap">
+  <div><b id="sbName"></b> <span style="opacity:.7;margin-left:10px" id="sbPrice"></span></div>
+  <a class="btn" href="#/checkout?item=main" id="sbBtn"></a>
+</div></div>
+
+<!-- demo payment gateway -->
+<div class="gw-back" id="gw"><div class="gw">
+  <div class="gw-side">
+    <div class="gwlogo"><span>⚡</span>FlexiPay</div>
+    <div class="merchant">Paying to</div><div class="mname" id="gwMerchant"></div>
+    <div class="amt">Amount</div><div class="amtv" id="gwAmt"></div>
+    <div style="font-size:12.5px;opacity:.6;margin-top:6px" id="gwOrder"></div>
+    <div class="testmode">TEST MODE · demo gateway for this sample site. No real payment is processed.</div>
+  </div>
+  <div class="gw-main">
+    <button class="gw-close" id="gwClose" aria-label="Close">✕</button>
+    <h4>Choose a payment method</h4>
+    <div class="gw-tabs">
+      <button class="on" data-pane="upi">UPI</button><button data-pane="card">Card</button><button data-pane="nb">Netbanking</button><button data-pane="wallet">Wallet</button>
+    </div>
+    <div class="gw-pane on" id="p-upi">
+      <div class="upi-apps"><div class="on"><i>🟣</i>PhonePe</div><div><i>🔵</i>GPay</div><div><i>🟦</i>Paytm</div><div><i>🟠</i>BHIM</div></div>
+      <input placeholder="Or enter UPI ID" value="demo@upi">
+      <div class="qr"><div class="q"></div>Scan with any UPI app. In test mode, just press Pay.</div>
+    </div>
+    <div class="gw-pane" id="p-card">
+      <input value="4111 1111 1111 1111" aria-label="Card number (test)">
+      <div class="gw-row"><input value="12 / 30" aria-label="Expiry"><input value="123" aria-label="CVV"></div>
+      <input value="Test Customer" aria-label="Name on card">
+      <div style="font-size:12.5px;color:#6b7280">Prefilled with a public test card. Nothing is charged.</div>
+    </div>
+    <div class="gw-pane" id="p-nb"><div class="banks"><div class="on">SBI</div><div>HDFC</div><div>ICICI</div><div>Axis</div><div>Kotak</div><div>Other</div></div></div>
+    <div class="gw-pane" id="p-wallet"><div class="banks"><div class="on">Paytm</div><div>Amazon Pay</div><div>Mobikwik</div></div></div>
+    <button class="gw-pay" id="gwPay"></button>
+    <div class="gw-state" id="gwProc"><div class="spinner"></div><b style="font-size:18px">Processing payment…</b><p style="color:#6b7280;font-size:14px;margin-top:6px">Talking to the bank (simulated)</p></div>
+    <div class="gw-state" id="gwOk"><div class="tick">✓</div><b style="font-size:22px">Payment successful</b><p style="color:#6b7280;font-size:14px;margin-top:6px" id="gwOkTxt"></p></div>
+  </div>
+</div></div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const D = (function(D){
+  const F = window.__FG; if(!F) return D;
+  const walk = (o, fn) => { if(Array.isArray(o)) return o.map(x=>walk(x,fn)); if(o && typeof o==="object"){ const r={}; for(const k in o) r[k]=walk(o[k],fn); return r; } return typeof o==="string" ? fn(o) : o; };
+  const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");
+  const pairs = [];
+  if(F.name && F.name!==D.brand.name){ pairs.push([D.brand.name.toUpperCase(), F.name.toUpperCase()]); pairs.push([D.brand.name, F.name]); const first=D.brand.name.split(" ")[0]; if(first.length>3 && first!==D.brand.name) pairs.push([first, F.name]); }
+  if(F.city && D.contact.city && F.city!==D.contact.city){ const c0=D.contact.city.split(",")[0].trim(); pairs.push([D.contact.city, F.city]); if(c0.length>2) pairs.push([c0, F.city]); }
+  if(F.person && F.samplePerson) pairs.push([F.samplePerson, F.person]);
+  if(F.texts){ for(const path in F.texts){ const ks=path.split("."); let o=D; for(let i=0;i<ks.length-1;i++){ o=o&&o[ks[i]]; } if(o && typeof o[ks[ks.length-1]]==="string") o[ks[ks.length-1]] = F.texts[path]; } }
+  if(pairs.length) D = walk(D, s => pairs.reduce((a,[f,t])=>a.replace(new RegExp(reEsc(f),"g"),t), s));
+  if(F.name){ D.brand.name = F.name; D.brand.mark = D.brand.mark || F.name[0]; }
+  if(F.city) D.contact.city = F.city;
+  if(F.phone) D.contact.phone = F.phone.replace(/^(\d{5})(\d{5})$/,"+91 $1 $2");
+  if(F.email) D.contact.email = F.email;
+  if(F.h1) D.hero.title = F.h1;
+  if(F.lead) D.hero.lead = F.lead;
+  if(F.offerNote) D.hero.eyebrow = F.offerNote;
+  const num = v => { const m=String(v||"").replace(/,/g,"").match(/\d+/); return m ? +m[0] : null; };
+  if(F.price && num(F.price)!==null){ const p=num(F.price); if(D.offer.was && D.offer.was<=p) D.offer.was = Math.round(p*1.6/100)*100-1; D.offer.price = p; }
+  if(F.color && /^#[0-9a-f]{6}$/i.test(F.color)){ const l=(h=>{const n=parseInt(h.slice(1),16);return (0.299*(n>>16)+0.587*(n>>8&255)+0.114*(n&255))/255})(F.color); document.documentElement.style.setProperty("--accent",F.color); document.documentElement.style.setProperty("--on-accent", l>0.6?"#111111":"#ffffff"); }
+  if(F.start) window.__FGSTART = F.start.replace(/^#\/?/,"");
+  return D;
+})(/*FG-DATA*/{"brand": {"name": "TradeSense", "mark": "📈", "about": "Stock market education for beginners and working professionals. Learn to invest and trade with a plan."}, "hero": {"eyebrow": "SEBI-aware education · not tips", "title": "Learn the stock market <em>the right way<\/em>, not from tips", "lead": "A structured course on investing, swing trading and risk management, taught by market professionals. No tips, no guarantees, just skills.", "cta": "Join the Market Mastery course", "cta2": "See courses", "emoji": "📊", "stats": [["32,000+", "students"], ["120+", "video lessons"], ["Weekly", "live market sessions"]], "chips": [["🕯️", "Price action", "Read any chart"], ["🛡️", "Risk first", "1% rule"], ["📒", "Trade journal", "Track every trade"]]}, "marquee": ["Basics of investing", "Fundamental analysis", "Technical analysis", "Swing trading", "Options basics", "Risk management", "Trading psychology"], "features": {"eyebrow": "Why TradeSense", "title": "Education, not advice", "sub": "We teach you how markets work so you can make your own decisions. We never give buy or sell calls.", "items": [["🎓", "Structured curriculum", "From 'what is a share' to building your own system."], ["📺", "Live market sessions", "Watch analysis happen in real time every week."], ["⚖️", "Risk-first approach", "Position sizing and stop-losses before strategies."]]}, "labels": {"shop": "Courses", "shopTitle": "Our courses", "shopSub": "Start with the basics or go deep on one skill.", "buy": "Enrol"}, "products": [{"id": "p1", "name": "Stock Market Basics", "price": 999, "was": 2499, "emoji": "📘", "tag": "Start here", "desc": "Demat, IPOs, indices and how to buy your first share."}, {"id": "p2", "name": "Fundamental Analysis", "price": 2999, "emoji": "🔍", "desc": "Read balance sheets and value companies."}, {"id": "p3", "name": "Technical Analysis", "price": 2999, "emoji": "🕯️", "desc": "Candlesticks, support, resistance and indicators."}, {"id": "p4", "name": "Swing Trading System", "price": 4999, "emoji": "🔁", "tag": "Popular", "desc": "A rules-based method for 2–10 day trades."}, {"id": "p5", "name": "Options Fundamentals", "price": 4999, "emoji": "⚙️", "desc": "Calls, puts and why most beginners lose."}, {"id": "p6", "name": "Mutual Fund Investing", "price": 1499, "emoji": "🏦", "desc": "Build a long-term SIP portfolio."}], "howTitle": "How the program works", "how": [["Learn the basics", "Short videos you can watch on your commute."], ["Practise on paper", "Paper-trade with our simulator first."], ["Join live sessions", "Weekly market walkthroughs with mentors."], ["Build your system", "Write and test your own trading plan."]], "reviewsTitle": "What students say", "reviews": [["I finally understand what I'm buying and why. My SIP portfolio is planned now.", "Ankit Saxena", "Noida"], ["The risk management module stopped me from blowing up my account.", "Harpreet Kaur", "Ludhiana"], ["Clear, no-hype teaching. Exactly what I was looking for.", "Vivek Menon", "Bengaluru"]], "leadMagnet": {"title": "Free: Stock Market Starter Guide", "sub": "A 30-page beginner's guide to opening a demat account and investing safely.", "cta": "Send my guide", "done": "Your starter guide is on its way!"}, "about": {"title": "Teaching markets with honesty", "sub": "TradeSense was started by two ex-analysts tired of tip-selling 'gurus'.", "story": ["After a decade in equity research, our founders watched friends lose money on Telegram tips.", "They built TradeSense to teach the real process: research, risk and discipline.", "We don't sell tips, we don't promise returns, and we never will."], "stats": [["32K", "students"], ["120+", "lessons"], ["10 yrs", "avg. mentor experience"], ["4.8★", "rating"]], "teamTitle": "Your mentors", "team": [["Rahul Khanna", "Ex-equity analyst"], ["Meghna Sethi", "Technical analyst"], ["Sid Varma", "Options educator"], ["CA Nikita Jain", "Fundamentals"]]}, "offer": {"navLabel": "Market Mastery", "name": "Market Mastery Program", "price": 7999, "was": 19999, "emoji": "📈", "short": "The complete path from beginner to confident, rules-based investor and swing trader.", "pre": "📈 Enrolments open for the January batch", "headline": "Go from confused beginner to <em>confident, rules-based investor<\/em>", "sub": "120+ lessons, weekly live sessions and a mentor community. Learn the process, not tips.", "videoLabel": "Watch: what you'll learn in 12 weeks (3 min)", "cta": "Join Market Mastery", "underCta": "Education only · investments are subject to market risk", "painTitle": "Does this sound like you?", "pains": ["You buy on tips and hope for the best", "You don't know when to sell", "One bad trade wipes out months of gains", "Charts look like random lines"], "modulesTitle": "The curriculum", "modulesSub": "Six modules over 12 weeks, at your own pace.", "unit": "Module", "modules": [["Market foundations", "How exchanges, brokers and orders work.", 2499], ["Fundamental analysis", "Pick quality businesses at fair prices.", 3999], ["Technical analysis", "Price action, trends and volume.", 3999], ["Swing trading system", "Entry, exit and position sizing rules.", 4999], ["Risk & psychology", "Protect capital and control emotions.", 2999], ["Portfolio building", "Long-term wealth with SIPs and stocks.", 2499]], "bonuses": [["Trade journal template", "Track and review every trade.", 999], ["Stock screener presets", "Ready filters for quality stocks.", 1499], ["Private mentor community", "Ask questions any time.", 2999]], "priceNote": "One-time payment · 1 year access", "includes": ["120+ video lessons", "Weekly live market sessions", "Paper-trading simulator", "Mentor community access"], "guaranteeSeal": "7-DAY<br>REFUND", "guaranteeShort": "7-day refund", "guaranteeTitle": "Try it risk-free", "guaranteeText": "Go through the first two modules. If it's not for you, email within 7 days for a full refund.", "faq": [["Do you give stock tips?", "No. We teach analysis; we never give buy or sell calls."], ["How much money do I need to start?", "You can practise with ₹0 on our paper-trading simulator."], ["Is this SEBI registered advice?", "This is education only, not investment advice."], ["I work full time. Can I do this?", "Yes. Lessons are short and live sessions are recorded."]]}, "bump": {"name": "Options Fundamentals Course", "price": 1999, "desc": "Add the full options course at 60% off. Normally ₹4,999."}, "extraField": ["Your experience level", "e.g. complete beginner / some investing"], "afterPay": "Your login details arrive by email immediately, and you'll be added to the mentor community within the hour.", "thanks": {"title": "Welcome to TradeSense", "sub": "Your course login is in your inbox.", "next": [["Log in", "Start Module 1 today."], ["Join the community", "Introduce yourself to mentors."], ["First live session", "Every Saturday, 10 AM."]]}, "contactTitle": "Questions about the course?", "contact": {"phone": "+91 80 4567 8910", "email": "learn@tradesense.academy", "city": "Bengaluru", "address": "HSR Layout, Sector 2, Bengaluru 560102", "hours": "Mon–Sat, 9 AM – 7 PM"}, "layout": "dark"}/*/FG-DATA*/);
+const $ = s => document.querySelector(s);
+const inr = n => "₹" + Math.round(n).toLocaleString("en-IN");
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const items = Object.fromEntries([["main", {id:"main", name:D.offer.name, price:D.offer.price, was:D.offer.was, emoji:D.offer.emoji, desc:D.offer.short}], ...D.products.map(p => [p.id, p])]);
+const thumbBg = i => `linear-gradient(135deg, color-mix(in srgb, var(--accent) ${18+i*6}%, var(--surface)), color-mix(in srgb, var(--accent-2) ${22+i*5}%, var(--surface)))`;
+let state = {item:"main", bump:false, coupon:0, order:null};
+
+function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");clearTimeout(el._t);el._t=setTimeout(()=>el.classList.remove("on"),2600)}
+
+/* chrome */
+$("#logoMark").textContent = D.brand.mark; $("#fLogoMark").textContent = D.brand.mark;
+$("#logoName").textContent = D.brand.name; $("#fLogoName").textContent = D.brand.name;
+$("#fAbout").textContent = D.brand.about;
+$("#fShop").textContent = D.labels.shop; $("#fOffer").textContent = D.offer.navLabel;
+$("#fPhone").textContent = D.contact.phone; $("#fEmail").textContent = D.contact.email; $("#fCity").textContent = D.contact.city;
+$("#fCopy").textContent = "© 2026 " + D.brand.name + ". All rights reserved.";
+$("#navLinks").innerHTML = [["home","Home"],["about","About"],["shop",D.labels.shop],["offer",D.offer.navLabel],["contact","Contact"]].map(([k,l])=>`<li><a href="#/${k}" data-k="${k}">${esc(l)}</a></li>`).join("");
+$("#sbName").textContent = D.offer.name; $("#sbPrice").innerHTML = `${D.offer.was?`<s>${inr(D.offer.was)}</s> `:""}<b style="color:#fff;margin-left:6px">${inr(D.offer.price)}</b>`;
+$("#sbBtn").textContent = D.offer.cta + " →";
+
+/* HOME */
+$("#v-home").innerHTML = `
+<section class="hero ${D.layout}"><div class="wrap grid">
+  <div>
+    <span class="eyebrow">${esc(D.hero.eyebrow)}</span>
+    <h1>${D.hero.title}</h1>
+    <p class="lead">${esc(D.hero.lead)}</p>
+    <div class="ctas"><a class="btn big" href="#/offer">${esc(D.hero.cta)} →</a><a class="btn ghost big" href="#/shop">${esc(D.hero.cta2)}</a></div>
+    <div class="trust">${D.hero.stats.map(s=>`<div><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join("")}</div>
+  </div>
+  <div class="art"><div class="blob"></div><div class="big-emoji">${D.hero.emoji}</div>
+    ${D.hero.chips.map((c,i)=>`<div class="chip c${i+1}"><i>${c[0]}</i><div><b>${esc(c[1])}</b><small>${esc(c[2])}</small></div></div>`).join("")}
+  </div>
+</div></section>
+<div class="marquee"><div class="track">${[...D.marquee,...D.marquee,...D.marquee,...D.marquee].map(m=>`<span>${esc(m)}</span><span>✦</span>`).join("")}</div></div>
+<section><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">${esc(D.features.eyebrow)}</span><h2>${esc(D.features.title)}</h2><p>${esc(D.features.sub)}</p></div>
+  <div class="cards">${D.features.items.map(f=>`<div class="card reveal"><div class="ico">${f[0]}</div><h3>${esc(f[1])}</h3><p>${esc(f[2])}</p></div>`).join("")}</div>
+</div></section>
+<section style="background:var(--surface)"><div class="wrap">
+  <div class="sec-head reveal" style="display:flex;justify-content:space-between;align-items:end;max-width:none"><div style="max-width:620px"><span class="eyebrow">${esc(D.labels.shop)}</span><h2>${esc(D.labels.shopTitle)}</h2></div><a class="btn ghost" href="#/shop">View all →</a></div>
+  <div class="products">${D.products.slice(0,3).map(productCard).join("")}</div>
+</div></section>
+<section><div class="wrap">
+  <div class="sec-head center reveal"><span class="eyebrow">How it works</span><h2>${esc(D.howTitle)}</h2></div>
+  <div class="steps">${D.how.map(s=>`<div class="step reveal"><h4>${esc(s[0])}</h4><p>${esc(s[1])}</p></div>`).join("")}</div>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+  <div class="sec-head center reveal"><span class="eyebrow">Kind words</span><h2>${esc(D.reviewsTitle)}</h2></div>
+  <div class="tgrid">${D.reviews.map(reviewCard).join("")}</div>
+</div></section>
+<section style="padding-top:0"><div class="wrap"><div class="band reveal">
+  <div style="position:relative;z-index:1"><span class="eyebrow" style="color:var(--accent-2)">Free gift</span><h2>${esc(D.leadMagnet.title)}</h2><p>${esc(D.leadMagnet.sub)}</p></div>
+  <form class="lead-form" onsubmit="event.preventDefault();this.reset();toast(D.leadMagnet.done)">
+    <input required placeholder="Your name"><input required type="email" placeholder="Email address"><input required placeholder="WhatsApp number">
+    <button class="btn block" type="submit">${esc(D.leadMagnet.cta)} →</button>
+  </form>
+</div></div></section>`;
+
+function productCard(p,i){return `<div class="product reveal"><div class="thumb" style="background:${thumbBg(i%4)}">${p.tag?`<span class="tag">${esc(p.tag)}</span>`:""}${p.emoji}</div>
+<div class="body"><h3>${esc(p.name)}</h3><p>${esc(p.desc)}</p><div class="row"><div class="price">${p.price?inr(p.price):"Free"}${p.was?`<s>${inr(p.was)}</s>`:""}</div><a class="btn" href="#/checkout?item=${p.id}">${esc(D.labels.buy)}</a></div></div></div>`}
+function reviewCard(r){return `<div class="tcard reveal"><div class="stars">★★★★★</div><p>“${esc(r[0])}”</p><div class="who"><div class="av">${esc(r[1].split(" ").map(w=>w[0]).join("").slice(0,2))}</div><div><b>${esc(r[1])}</b><small>${esc(r[2])}</small></div></div></div>`}
+
+/* ABOUT */
+$("#v-about").innerHTML = `
+<div class="page-hero"><div class="wrap"><span class="eyebrow">About ${esc(D.brand.name)}</span><h1>${esc(D.about.title)}</h1><p>${esc(D.about.sub)}</p></div></div>
+<section><div class="wrap split">
+  <div class="story reveal">${D.about.story.map(p=>`<p>${esc(p)}</p>`).join("")}<a class="btn" href="#/offer" style="margin-top:10px">${esc(D.hero.cta)} →</a></div>
+  <div class="statbox">${D.about.stats.map(s=>`<div class="stat reveal"><b>${esc(s[0])}</b>${esc(s[1])}</div>`).join("")}</div>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+  <div class="sec-head reveal"><span class="eyebrow">The people</span><h2>${esc(D.about.teamTitle)}</h2></div>
+  <div class="team">${D.about.team.map(m=>`<div class="member reveal"><div class="av">${esc(m[0].split(" ").map(w=>w[0]).join("").slice(0,2))}</div><b>${esc(m[0])}</b><br><small>${esc(m[1])}</small></div>`).join("")}</div>
+</div></section>`;
+
+/* SHOP */
+$("#v-shop").innerHTML = `
+<div class="page-hero"><div class="wrap"><span class="eyebrow">${esc(D.labels.shop)}</span><h1>${esc(D.labels.shopTitle)}</h1><p>${esc(D.labels.shopSub)}</p></div></div>
+<section><div class="wrap"><div class="products">${D.products.map(productCard).join("")}</div>
+<div class="band reveal" style="margin-top:60px"><div style="position:relative;z-index:1"><span class="eyebrow" style="color:var(--accent-2)">Best value</span><h2>${esc(D.offer.name)}</h2><p>${esc(D.offer.short)}</p></div>
+<div style="position:relative;z-index:1;text-align:right"><div style="font-family:var(--display);font-size:54px;font-weight:700">${inr(D.offer.price)}</div><div style="opacity:.6;text-decoration:line-through;margin-bottom:16px">${D.offer.was?inr(D.offer.was):"&nbsp;"}</div><a class="btn big" href="#/offer">See what's inside →</a></div></div>
+</div></section>`;
+
+/* SALES PAGE */
+const O = D.offer;
+$("#v-offer").innerHTML = `
+<div class="sp-hero"><div class="wrap">
+  <span class="pre">${esc(O.pre)}</span>
+  <h1>${O.headline}</h1><p>${esc(O.sub)}</p>
+  <div class="video" onclick="toast('Demo video placeholder: your sales video plays here')"><div class="play">▶</div><div class="vlabel">${esc(O.videoLabel)}</div></div>
+  <a class="btn big" href="#/checkout?item=main">${esc(O.cta)} · ${inr(O.price)} →</a>
+  <div style="margin-top:16px;opacity:.7;font-size:14px">${esc(O.underCta)}</div>
+</div></div>
+<section><div class="wrap">
+  <div class="sec-head center reveal"><span class="eyebrow">Sound familiar?</span><h2>${esc(O.painTitle)}</h2></div>
+  <div class="pain">${O.pains.map(p=>`<div class="reveal">${esc(p)}</div>`).join("")}</div>
+</div></section>
+<section style="background:var(--surface)"><div class="wrap">
+  <div class="sec-head center reveal"><span class="eyebrow">What you get</span><h2>${esc(O.modulesTitle)}</h2><p>${esc(O.modulesSub)}</p></div>
+  <div class="modules">${O.modules.map((m,i)=>`<div class="module reveal" style="background:var(--bg)"><div class="n">${esc(O.unit)} ${i+1}</div><div><h4>${esc(m[0])}</h4><p>${esc(m[1])}</p></div><div class="val">${m[2]?"Worth "+inr(m[2]):"Included"}</div></div>`).join("")}</div>
+</div></section>
+<section><div class="wrap">
+  <div class="sec-head center reveal"><span class="eyebrow">Plus, free bonuses</span><h2>Order today and you also get</h2></div>
+  <div class="bonuses">${O.bonuses.map((b,i)=>`<div class="bonus reveal"><div class="b">BONUS #${i+1}</div><h4>${esc(b[0])}</h4><p>${esc(b[1])}</p><div class="worth">${b[2]?"Worth "+inr(b[2])+" · yours free":"Included free"}</div></div>`).join("")}</div>
+</div></section>
+<section style="padding-top:0"><div class="wrap">
+  <div class="sec-head center reveal"><span class="eyebrow">Results</span><h2>${esc(D.reviewsTitle)}</h2></div>
+  <div class="tgrid">${D.reviews.map(reviewCard).join("")}</div>
+</div></section>
+<section style="background:var(--surface)" id="buy"><div class="wrap">
+  <div class="pricebox reveal">
+    <span class="eyebrow">Today's price</span>
+    <div class="was" style="margin-top:10px">Total value ${inr(O.modules.reduce((a,m)=>a+m[2],0)+O.bonuses.reduce((a,b)=>a+b[2],0))}</div>
+    <div class="now">${inr(O.price)}</div>
+    <div style="color:var(--muted)">${esc(O.priceNote)}</div>
+    <div class="timer" id="timer"></div><small style="color:var(--muted)">Launch price ends when the timer hits zero</small>
+    <ul>${O.includes.map(x=>`<li>${esc(x)}</li>`).join("")}</ul>
+    <a class="btn big block" href="#/checkout?item=main">${esc(O.cta)} →</a>
+    <div class="badges"><span>🔒 Secure checkout</span><span>⚡ Instant access</span><span>↩ ${esc(O.guaranteeShort)}</span></div>
+  </div>
+</div></section>
+<section><div class="wrap"><div class="guarantee reveal"><div class="seal">${O.guaranteeSeal}</div><div><h3 style="font-size:26px;margin-bottom:8px">${esc(O.guaranteeTitle)}</h3><p style="color:var(--muted)">${esc(O.guaranteeText)}</p></div></div></div></section>
+<section style="padding-top:0" id="faq"><div class="wrap">
+  <div class="sec-head center reveal"><span class="eyebrow">FAQ</span><h2>Questions, answered</h2></div>
+  <div class="faq">${O.faq.map((f,i)=>`<details ${i===0?"open":""}><summary>${esc(f[0])}</summary><p>${esc(f[1])}</p></details>`).join("")}</div>
+  <div style="text-align:center;margin-top:44px"><a class="btn big" href="#/checkout?item=main">${esc(O.cta)} · ${inr(O.price)} →</a></div>
+</div></section>`;
+
+/* timer: evergreen 2h window */
+const tEnd = Date.now() + (1*3600+47*60+12)*1000;
+function tick(){const el=$("#timer");if(!el)return;let s=Math.max(0,Math.floor((tEnd-Date.now())/1000));const h=Math.floor(s/3600),m=Math.floor(s%3600/60),x=s%60;
+ el.innerHTML=[[h,"hrs"],[m,"min"],[x,"sec"]].map(([v,l])=>`<div><b>${String(v).padStart(2,"0")}</b><small>${l}</small></div>`).join("")}
+setInterval(tick,1000);tick();
+
+/* CHECKOUT */
+function renderCheckout(){
+  const it = items[state.item] || items.main;
+  const bump = D.bump;
+  const sub = it.price + (state.bump ? bump.price : 0);
+  const disc = Math.round(sub * state.coupon);
+  const gst = Math.round((sub - disc) * 0.18);
+  const total = sub - disc + gst;
+  state.total = total;
+  $("#v-checkout").innerHTML = `<div class="wrap co">
+  <div>
+    <h1>Checkout</h1><div class="secure">🔒 Secure checkout · ${esc(D.brand.name)}</div>
+    <div class="steps-bar"><span class="on">1 · Your details</span><span class="on">2 · Review order</span><span>3 · Payment</span></div>
+    <form id="coForm" novalidate>
+      <div class="panel"><h3>Your details</h3><div class="fields">
+        <div class="field"><label>Full name</label><input name="name" required placeholder="e.g. Priya Sharma"></div>
+        <div class="field"><label>Email</label><input name="email" type="email" required placeholder="you@email.com"></div>
+        <div class="field"><label>WhatsApp number</label><input name="phone" required placeholder="+91 98765 43210"></div>
+        <div class="field"><label>City</label><input name="city" placeholder="Your city"></div>
+        ${D.extraField?`<div class="field full"><label>${esc(D.extraField[0])}</label><input name="extra" placeholder="${esc(D.extraField[1])}"></div>`:""}
+      </div></div>
+      <label class="bump"><input type="checkbox" id="bumpBox" ${state.bump?"checked":""}><div><b>Yes, add ${esc(bump.name)} for just ${inr(bump.price)} <span class="hl">ONE-TIME OFFER</span></b><span style="color:var(--muted);font-size:15px">${esc(bump.desc)}</span></div></label>
+      <button class="btn big block" style="margin-top:24px" type="submit">${total>0?`Pay ${inr(total)} securely →`:"Confirm free booking →"}</button>
+      <div class="badges"><span>🔒 256-bit encryption</span><span>💳 UPI · Cards · Netbanking</span><span>↩ ${esc(D.offer.guaranteeShort)}</span></div>
+    </form>
+  </div>
+  <aside class="summary"><div class="panel">
+    <h3>Order summary</h3>
+    <div class="sum-item"><div class="th" style="background:${thumbBg(1)}">${it.emoji}</div><div><b>${esc(it.name)}</b><small>${esc(it.desc||"")}</small></div></div>
+    <div class="line"><span>${esc(it.name)}</span><span>${inr(it.price)}</span></div>
+    ${state.bump?`<div class="line"><span>${esc(bump.name)}</span><span>${inr(bump.price)}</span></div>`:""}
+    ${disc?`<div class="line" style="color:#17b26a"><span>Coupon GENIE10</span><span>−${inr(disc)}</span></div>`:""}
+    <div class="line"><span>GST (18%)</span><span>${inr(gst)}</span></div>
+    <div class="line total"><span>Total</span><span>${inr(total)}</span></div>
+    <div class="coupon"><input id="cpn" placeholder="Coupon code" value="${state.coupon?"GENIE10":""}"><button type="button" id="cpnBtn">Apply</button></div>
+    <div class="msg" style="color:var(--muted)">Try <b>GENIE10</b> for 10% off</div>
+    ${it.was?`<div style="background:color-mix(in srgb,var(--accent) 10%,transparent);border-radius:12px;padding:12px 14px;font-size:14px;font-weight:600">🎉 You save ${inr(it.was-it.price)} on this order</div>`:""}
+  </div>
+  <div class="panel" style="font-size:14.5px"><b>What happens next?</b><p style="color:var(--muted);margin-top:6px">${esc(D.afterPay)}</p></div>
+  </aside></div>`;
+  $("#bumpBox").onchange = e => {state.bump = e.target.checked; keepForm(renderCheckout)};
+  $("#cpnBtn").onclick = () => {const v=$("#cpn").value.trim().toUpperCase(); if(v==="GENIE10"){state.coupon=.1;keepForm(renderCheckout);toast("Coupon applied: 10% off")} else toast("That coupon isn't valid. Try GENIE10")};
+  $("#coForm").onsubmit = e => {e.preventDefault(); let ok=true;
+    e.target.querySelectorAll("[required]").forEach(i=>{const bad=!i.value.trim()||(i.type==="email"&&!/^\S+@\S+\.\S+$/.test(i.value)); i.parentElement.classList.toggle("err",bad); if(bad)ok=false});
+    if(!ok){toast("Please fill in the highlighted fields");return}
+    const f=new FormData(e.target); state.customer={name:f.get("name"),email:f.get("email")}; if(state.total<=0){state.order="FG"+Math.floor(100000+Math.random()*900000);location.hash="#/thanks";return} openGateway(it)};
+}
+function keepForm(fn){const f=$("#coForm");const vals=f?Object.fromEntries(new FormData(f)):{};fn();const nf=$("#coForm");for(const k in vals){const el=nf.querySelector(`[name="${k}"]`);if(el)el.value=vals[k]}}
+
+/* GATEWAY */
+function openGateway(it){
+  state.order = "FG" + Math.floor(100000 + Math.random()*900000);
+  $("#gwMerchant").textContent = D.brand.name; $("#gwAmt").textContent = inr(state.total); $("#gwOrder").textContent = "Order " + state.order + " · " + it.name;
+  $("#gwPay").textContent = "Pay " + inr(state.total);
+  $("#gwProc").classList.remove("on"); $("#gwOk").classList.remove("on");
+  $("#gw").classList.add("on");
+}
+document.querySelectorAll(".gw-tabs button").forEach(b=>b.onclick=()=>{document.querySelectorAll(".gw-tabs button").forEach(x=>x.classList.toggle("on",x===b));document.querySelectorAll(".gw-pane").forEach(p=>p.classList.toggle("on",p.id==="p-"+b.dataset.pane))});
+document.querySelectorAll(".upi-apps div,.banks div").forEach(b=>b.onclick=()=>{[...b.parentElement.children].forEach(x=>x.classList.toggle("on",x===b))});
+$("#gwClose").onclick = () => $("#gw").classList.remove("on");
+$("#gwPay").onclick = () => {
+  $("#gwProc").classList.add("on");
+  setTimeout(()=>{$("#gwProc").classList.remove("on");$("#gwOkTxt").textContent="Order "+state.order+" · "+inr(state.total);$("#gwOk").classList.add("on");
+    setTimeout(()=>{$("#gw").classList.remove("on");location.hash="#/thanks"},1300)},1800)};
+
+/* THANKS */
+function renderThanks(){
+  const it = items[state.item] || items.main;
+  $("#v-thanks").innerHTML = `<div class="wrap thanks"><div class="tick">✓</div>
+  <span class="eyebrow">Payment successful</span><h1>${esc(D.thanks.title)}${state.customer?", "+esc(state.customer.name.split(" ")[0]):""}!</h1>
+  <p style="color:var(--muted);font-size:19px;max-width:620px;margin:0 auto">${esc(D.thanks.sub)}</p>
+  <div class="receipt">
+    <div class="line"><span>Order ID</span><b>${state.order||"FG000000"}</b></div>
+    <div class="line"><span>Item</span><span>${esc(it.name)}${state.bump?" + "+esc(D.bump.name):""}</span></div>
+    <div class="line"><span>Paid</span><b>${inr(state.total||it.price)}</b></div>
+    <div class="line"><span>Receipt sent to</span><span>${esc(state.customer?state.customer.email:"your email")}</span></div>
+  </div>
+  <div class="next">${D.thanks.next.map((n,i)=>`<div class="panel"><b style="color:var(--accent)">Step ${i+1}</b><h3 style="font-size:18px;margin:6px 0">${esc(n[0])}</h3><p style="color:var(--muted);font-size:14.5px">${esc(n[1])}</p></div>`).join("")}</div>
+  <a class="btn big" href="#/home" style="margin-top:20px">Back to home</a></div>`;
+}
+
+/* CONTACT */
+$("#v-contact").innerHTML = `
+<div class="page-hero"><div class="wrap"><span class="eyebrow">Contact</span><h1>${esc(D.contactTitle)}</h1><p>We reply within a few hours on working days.</p></div></div>
+<div class="wrap contact-grid">
+  <div>
+    <div class="info-line"><i>📞</i><div><small>Call or WhatsApp</small><b>${esc(D.contact.phone)}</b></div></div>
+    <div class="info-line"><i>✉️</i><div><small>Email</small><b>${esc(D.contact.email)}</b></div></div>
+    <div class="info-line"><i>📍</i><div><small>Visit</small><b>${esc(D.contact.address)}</b></div></div>
+    <div class="info-line"><i>🕘</i><div><small>Hours</small><b>${esc(D.contact.hours)}</b></div></div>
+    <div class="map"></div>
+  </div>
+  <form class="panel" onsubmit="event.preventDefault();this.reset();toast('Thanks! We\\'ll get back to you shortly.')" style="margin:0">
+    <h3>Send us a message</h3>
+    <div class="fields">
+      <div class="field"><label>Name</label><input required></div><div class="field"><label>Phone</label><input required></div>
+      <div class="field full"><label>Email</label><input type="email" required></div>
+      <div class="field full"><label>I'm interested in</label><select>${[D.offer.name,...D.products.map(p=>p.name),"Something else"].map(x=>`<option>${esc(x)}</option>`).join("")}</select></div>
+      <div class="field full"><label>Message</label><textarea rows="5" placeholder="Tell us a little about what you need"></textarea></div>
+    </div>
+    <button class="btn big block" style="margin-top:18px" type="submit">Send message →</button>
+  </form>
+</div>`;
+
+/* ROUTER */
+function route(){
+  const h = location.hash.replace(/^#\/?/,"") || window.__FGSTART || "home"; window.__FGSTART = null;
+  const [page, q] = h.split("?");
+  const k = ["home","about","shop","offer","checkout","thanks","contact"].includes(page) ? page : "home";
+  if(k==="checkout"){const p=new URLSearchParams(q||"");if(p.get("item")&&items[p.get("item")])state.item=p.get("item");renderCheckout()}
+  if(k==="thanks")renderThanks();
+  document.querySelectorAll(".view").forEach(v=>v.classList.toggle("on",v.id==="v-"+k));
+  document.querySelectorAll("#navLinks a").forEach(a=>a.classList.toggle("on",a.dataset.k===k));
+  $("#cartLabel").textContent = k==="checkout" ? "Checkout" : (items[state.item]||items.main).name.length>22 ? "Checkout" : (items[state.item]||items.main).name;
+  window.scrollTo(0,0);
+  observe();
+  try{ if(window.parent!==window) window.parent.postMessage({ffgenie:k==="checkout"?"checkout":k==="thanks"?"thanks":"landing", inner:true, view:k}, "*"); }catch(e){}
+}
+let io;
+function observe(){io&&io.disconnect();io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.12});
+ document.querySelectorAll(".view.on .reveal:not(.in)").forEach(el=>io.observe(el))}
+window.addEventListener("hashchange",route);
+/* in-page links: resolve against this page (needed when the page runs inside the Flexi Genie preview) */
+document.addEventListener("click",e=>{const a=e.target.closest&&e.target.closest('a[href^="#"]');if(!a)return;e.preventDefault();const h=a.getAttribute("href");if(h.length>1){if(location.hash===h)route();else location.hash=h.slice(1)}});
+window.addEventListener("scroll",()=>{const on=$("#v-offer").classList.contains("on");$("#stickybar").classList.toggle("show",on&&scrollY>700)});
+document.querySelectorAll("[data-faq]").forEach(a=>a.addEventListener("click",()=>setTimeout(()=>document.getElementById("faq").scrollIntoView(),60)));
+route();
+</script>
+</body>
+</html>

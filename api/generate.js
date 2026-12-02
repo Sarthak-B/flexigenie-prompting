@@ -24,13 +24,32 @@ const TEMPLATES = {
   streetwear: "streetwear, t-shirts, menswear, clothing brands, shoes (product)",
   hoodie3d: "a single premium apparel product launch, hoodies, merch (product)",
   headphones: "electronics, gadgets, audio, any premium physical product or D2C brand (product)",
-  keyboard3d: "keyboards, gaming gear, computer accessories, tech hardware (product)"
+  keyboard3d: "keyboards, gaming gear, computer accessories, tech hardware (product)",
+  // complete funnels: landing + sales page + checkout + test payment + thank-you
+  "astrology": "astrologers, jyotish, kundli, tarot, numerology, vastu, spiritual readings (service)",
+  "fitness-coaching": "online fitness coaches, personal trainers, fat-loss / transformation programs (service)",
+  "yoga-meditation": "yoga studios, meditation, breathwork, wellness and mindfulness classes (service)",
+  "baking-classes": "baking classes, home bakers teaching, cake/cookie courses, culinary workshops (event/course)",
+  "skincare-brand": "skincare, haircare, ayurvedic beauty products, soaps, D2C beauty brands (product)",
+  "real-estate": "real estate projects, builders, property brokers, flats, villas, plots (service)",
+  "dental-clinic": "dental clinics, doctors, hospitals, physiotherapy, dermatology, any medical clinic (service)",
+  "stock-trading-course": "stock market / trading / investing / crypto courses and mentors (course)",
+  "wedding-photography": "wedding photographers, videographers, photo studios, pre-wedding shoots (service)",
+  "interior-design": "interior designers, home renovation, modular kitchens, architects, furniture (service)",
+  "cloud-kitchen": "cloud kitchens, tiffin services, home chefs, food delivery, catering (product)",
+  "beauty-salon": "salons, parlours, bridal makeup artists, hair and nail studios (service)",
+  "exam-coaching": "coaching institutes, JEE/NEET/UPSC prep, tuition classes, academies (course)",
+  "saree-boutique": "sarees, lehengas, kurtis, ethnic boutiques, handloom brands (product)",
+  "organic-farm": "organic farms, ghee, honey, A2 milk, groceries, farm-fresh produce (product)",
+  "travel-agency": "travel agencies, tour packages, treks, holidays, honeymoon trips (service)",
+  "life-coach": "life coaches, career coaches, mentors, counsellors, mindset programs (service)",
+  "music-academy": "music schools, guitar/piano/vocal lessons, dance and art classes (course)"
 };
 
 const SYSTEM = `You are Flexi Genie, the website builder inside FlexiFunnels (India).
 You read what a business owner typed and return ONLY one JSON object (no markdown) used to personalise a ready-made template.
 
-Pick "template" — exactly one key:
+Pick "template" — exactly one key. Prefer the complete-funnel templates (astrology … music-academy) whenever the business fits one of them:
 ${Object.entries(TEMPLATES).map(([k, v]) => `- ${k}: ${v}`).join("\n")}
 
 Return:

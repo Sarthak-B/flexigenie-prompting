@@ -42,3 +42,9 @@ Groq writes a photo search for every image on the template, and the page swaps i
 2. Vercel → Settings → Environment Variables → `GEMINI_API_KEY` → Redeploy.
 Each AI call starts with the next provider in line (Groq model 1, Groq model 2, Gemini), and falls through to the others if one is busy.
 Check all providers: `/api/generate?health=1`.
+
+
+## Complete niche funnels (18)
+`templates/<niche>.html` — astrology, fitness-coaching, yoga-meditation, baking-classes, skincare-brand, real-estate, dental-clinic, stock-trading-course, wedding-photography, interior-design, cloud-kitchen, beauty-salon, exam-coaching, saree-boutique, organic-farm, travel-agency, life-coach, music-academy.
+Each is one self-contained, responsive site with Home, About, Shop, Sales page, Checkout (coupon `GENIE10`, GST, order bump), the FlexiPay **test-mode** gateway (UPI / Card / Netbanking / Wallet) and a Thank-you page.
+Flexi Genie picks them first when the prompt matches (see `ENGINE_MAP` in `index.html`), fills in the brand name, city, contacts, price, colour and AI-rewritten copy through `window.__FG`, and keeps the Landing / Checkout / Thank you tabs in sync with the page.
