@@ -1620,7 +1620,7 @@ async function applyEdit(text){
     notes.push("rebuilt it with the <b>"+esc(TPL[d.template].label)+"</b> design");
   } else {
     d = planSite(text, prev);
-    if(ai){ d = mergeAI(d, {...ai, template: d.template}, text); }
+    if(ai){ d = mergeAI(d, {...ai, template: d.template}, text); if(!/colou?r|theme|brand|dark|light|bright|shade|tone/i.test(text)) d.color = prev.color; }
     doneStep(st, ai ? ["Analysed with Flexi Genie AI"] : ["Quick edit"]);
   }
   const nm = text.match(/(?:rename(?: it)?|change (?:the )?(?:business |brand )?name|name it|call it)\s*(?:to|as|:)?\s*["“']?([^"”'.,]{2,40})["”']?\s*$/i); if(nm){ d.businessName=nm[1].trim(); }
