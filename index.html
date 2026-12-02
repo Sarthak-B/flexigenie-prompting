@@ -950,6 +950,7 @@ function pickTemplate(p){
   const t = " "+p.toLowerCase()+" ";
   let best=null, score=0;
   ENGINE_MAP.forEach((n,i)=>{ let s=0; n.k.forEach(w=>{ if(kwHit(t,w)) s += w.length>5?2:1; }); s += 0.5 - i*0.001; if(s>0.5 && s>score){score=s;best=n;} });
+  if(best) return {...best, score: score+5};   // a named niche we have a full site for always wins over generic words like "classes"
   NICHE_MAP.forEach((n,i)=>{ if(n.weak) return; let s=0; n.k.forEach(w=>{ if(kwHit(t,w)) s += w.length>5?2:1; }); s -= i*0.001; if(s>score){score=s;best=n;} });
   if(best) return {...best, score};
   const weak = NICHE_MAP.find(n=>n.weak);
@@ -1640,7 +1641,8 @@ async function applyEdit(text){
   const local = pickTemplate(text);
   const aiT = ai && strongLocal({...ai, template: preferEngine(ai.template, text)}, text).template;
   const newNiche = ai && ai.niche && prev.niche && ai.niche.toLowerCase()!==prev.niche.toLowerCase();
-  const redesign = ai ? (ai.intent==="new" || (aiT && TPL[aiT] && aiT!==prev.template && (/\b(design|template|layout|style|switch|instead|different|another)\b/i.test(text) || looksLikeNewBuild(text) || newNiche)))
+  const tweak = /\b(remove|hide|delete|add|change|update|make the|replace|rename|edit|fix|increase|decrease|bigger|smaller|move)\b/i.test(low) && !/\b(website|site) for\b/i.test(low);
+  const redesign = ai ? ((ai.intent==="new" && !tweak) || (aiT && TPL[aiT] && aiT!==prev.template && (/\b(design|template|layout|style|switch|instead|different|another)\b/i.test(text) || looksLikeNewBuild(text))))
                       : (looksLikeNewBuild(text) && local.score>0 && local.t!==prev.template);
   let d, notes=[];
   if(redesign){
