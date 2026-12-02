@@ -96,6 +96,7 @@ Return ONLY JSON: {"color":"#rrggbb","texts":{"<id>":"new text", ...}}
 
 Rules:
 - Rewrite EVERY slot so the page clearly sells THIS business (its niche, offer, city, services). Nothing about the old business may remain.
+- Tags: "h1" = the page's main headline, "lead" = the line under it, "h2" = section headlines, "h3" = product/plan/item names, "button", "span" = small labels, "faq", "review", "p" = body text, "emoji" = icons.
 - Keep each slot's role and size: nav links 1-2 words, buttons 2-4 words (strong action), labels/kickers short, h1 punchy (max 9 words), h2/h3 headlines, paragraphs about the same length as before.
 - Keep the page structure: if a slot was a step, a feature, a plan name, an FAQ question or answer, a testimonial — write the same kind of thing for this business.
 - Use the business name, city, person, offer, services and prices they gave. Never invent phone numbers, emails, exact prices, awards or legal registrations; for plan prices you may write "Price on request".

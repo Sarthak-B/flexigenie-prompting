@@ -1199,10 +1199,11 @@ const ENGINE_SKIP = /^(id|layout|img|price|was|val|value|phone|email|address|hou
 function engineSlots(raw){
   const D = engineData(raw); if(!D) return [];
   const out = [];
-  const tagFor = k => /title|h1|name|head/i.test(k) ? "h2" : /cta|btn|button/i.test(k) ? "button" : /eyebrow|label|tag|badge/i.test(k) ? "span" : "p";
+  const tagFor = k => k==="hero.title" ? "h1" : k==="hero.lead" ? "lead" : /(^|\.)title$|Title$/.test(k) ? "h2" : /\.name$|\.\d+\.1$/.test(k) ? "h3" : /cta|btn|button/i.test(k) ? "button" : /eyebrow|label|tag|badge/i.test(k) ? "span" : /faq/i.test(k) ? "faq" : /review/i.test(k) ? "review" : "p";
   (function walk(o, path, key){
     if(out.length>=240) return;
     if(typeof o==="string"){
+      if(path==="brand.name") return;
       if(/^(emoji|mark)$/.test(key) || (o.length<=4 && /\p{Extended_Pictographic}/u.test(o))){ out.push([out.length, "emoji", o, path]); return; }
       if(o.length>=3 && /[a-z]/i.test(o) && !ENGINE_SKIP.test(key) && !/^#|^https?:/.test(o)) out.push([out.length, tagFor(path), o.slice(0,200), path]); return; }
     if(Array.isArray(o)){ o.forEach((x,i)=>walk(x, path+"."+i, key)); return; }
