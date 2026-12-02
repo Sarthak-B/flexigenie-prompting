@@ -52,8 +52,20 @@ You read what a business owner typed and return ONLY one JSON object (no markdow
 Pick "template" — exactly one key. Prefer the complete-funnel templates (astrology … music-academy) whenever the business fits one of them:
 ${Object.entries(TEMPLATES).map(([k, v]) => `- ${k}: ${v}`).join("\n")}
 
+How to choose: first work out the EXACT niche of the person/business (any profession or business at all, e.g. "assistant professor", "pandit for puja", "professional footballer", "CA firm", "tattoo artist", "dog trainer").
+Then pick the template whose kind of website fits that niche best, e.g.:
+- teacher / professor / tutor / lecturer / any educator → exam-coaching; course creators → exam-coaching or stock-trading-course (finance topics)
+- pandit / priest / puja / havan / spiritual healer / vastu → astrology
+- footballer / cricketer / athlete / sports coach / trainer → fitness-coaching
+- doctor / clinic / vet / physio → dental-clinic; counsellor / therapist / consultant / lawyer / speaker / author → life-coach
+- photographer / videographer / creator / influencer → wedding-photography; singer / artist / dancer / any art or hobby class → music-academy
+- chef / cooking or baking teacher → baking-classes; food business → cloud-kitchen; tailor / clothing / jewellery → saree-boutique
+- farmer / natural or homemade products → organic-farm; plumber / electrician / contractor / home services → interior-design
+Never pick a template just because one word matches — pick what a real website for that niche would look like.
+
 Return:
 {
+ "niche": "the exact niche in 1-4 words, e.g. 'Assistant professor', 'Pandit & puja services', 'Professional footballer'",
  "intent": "new" or "edit",   // only matters when a current site is given: "new" if the request describes a DIFFERENT business/website, "edit" if it changes the current one
  "template": "key from the list",
  "kind": "service" | "product" | "event",   // event = webinar/masterclass/course seat registration
@@ -88,6 +100,8 @@ Rules:
 - Keep the page structure: if a slot was a step, a feature, a plan name, an FAQ question or answer, a testimonial — write the same kind of thing for this business.
 - Use the business name, city, person, offer, services and prices they gave. Never invent phone numbers, emails, exact prices, awards or legal registrations; for plan prices you may write "Price on request".
 - Testimonials: short, believable sample reviews with an Indian first name + initial.
+- The page must read as if it was built ONLY for business.niche (e.g. a footballer's personal site sells training camps, coaching sessions and sponsorship packages; a professor's site sells lectures, notes and mentorship). Rewrite product/plan/course names, modules, bonuses, FAQs, steps, stats labels, guarantee, thank-you text and form labels to match that niche. Keep numbers like "4.9★" or "48,000+" only if they still make sense, else change the label.
+- Slots with tag "emoji" are ICONS: return exactly ONE emoji that fits this niche and that spot (e.g. ⚽ for football, 📚 for a professor, 🪔 for a pandit). Never return text for them.
 - Slots with tag "img" are PHOTOS: replace their text with a 2-4 word stock-photo search query in English for a real photo that fits this business and that spot (hero = the main scene, cards = the specific service/product), e.g. "airplane window sky", "dog grooming salon", "indian bride saree". Make each query different.
 - Same language as the visitor's prompt (English by default; Hinglish only if they wrote Hinglish and asked for it).
 - "color": pick a brand colour that fits the business. ACCENT_RULE
@@ -216,11 +230,11 @@ module.exports = async (req, res) => {
   if (!allowed(origin)) return res.status(403).json({ error: "origin not allowed" });
   if (!process.env.GROQ_API_KEY && !process.env.GEMINI_API_KEY) return res.status(500).json({ error: "no AI key set" });
 
-  // 30 AI calls (about 15 builds) per 10 minutes per visitor (per warm instance) — protects the free Groq quota
+  // 120 AI calls (about 30 builds/edits) per 10 minutes per visitor (per warm instance) — protects the free Groq quota
   const ip = String(req.headers["x-forwarded-for"] || "").split(",")[0].trim() || "anon";
   const now = Date.now();
   const list = (hits.get(ip) || []).filter(t => now - t < 600000);
-  if (list.length >= 30) return res.status(429).json({ error: "slow down" });
+  if (list.length >= 120) return res.status(429).json({ error: "slow down" });
   list.push(now); hits.set(ip, list);
   if (hits.size > 5000) hits.clear();
 
@@ -279,7 +293,7 @@ module.exports = async (req, res) => {
         current_color: String(body.color || ""),
         slots
       });
-      const out = await callAI(REWRITE.replace("ACCENT_RULE", accentRule), user, 2600);
+      const out = await callAI(REWRITE.replace("ACCENT_RULE", accentRule), user, 3400);
       res.setHeader("X-AI-Provider", (LAST.provider + (LAST.error ? " (after: " + LAST.error.slice(0, 80) + ")" : "")).replace(/[^\x20-\x7e]/g, " "));
       return res.status(200).json({ texts: out.texts || {}, color: out.color || "" });
     }
