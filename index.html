@@ -1216,7 +1216,7 @@ function engineSlots(raw){
 function engineHTML(raw, d, start){
   const T = TPL[d.template];
   const F = { name: d.businessName, city: d.city||"", person: d.person||"", phone: d.phone||"", email: d.email||"", price: d.price||"",
-              h1: d.texts ? "" : (d.h1||""), lead: d.texts ? "" : (d.lead||""), offerNote: d.offer||"", color: d.color||"", texts: d.texts||null, hide: d.hide||[], start: start||"" };
+              h1: d.texts ? "" : (d.h1||""), lead: d.texts ? "" : (d.lead||""), offerNote: d.offer||"", color: d.color||"", texts: d.texts||null, hide: d.hide||[], start: start||"", imgBase: CONFIG.TEMPLATE_BASE + "img/" };
   const s = "<script>window.__FG="+JSON.stringify(F).replace(/</g,"\\u003c")+";<\/script>";
   return raw.replace(/<script>\s*const D = /, m => s + m);
 }
