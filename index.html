@@ -1233,7 +1233,7 @@ function engineSlots(raw){
 function engineHTML(raw, d, start){
   const T = TPL[d.template];
   const F = { name: d.businessName, city: d.city||"", person: d.person||"", phone: d.phone||"", email: d.email||"", price: d.price||"",
-              h1: d.texts ? "" : (d.h1||""), lead: d.texts ? "" : (d.lead||""), offerNote: d.offer||"", color: d.color||"", texts: d.texts||null, hide: d.hide||[], start: start||"", imgBase: CONFIG.TEMPLATE_BASE + "img/" };
+              h1: d.texts ? "" : (d.h1||""), lead: d.texts ? "" : (d.lead||""), offerNote: d.offer||"", color: d.color||"", texts: d.texts||null, hide: d.hide||[], start: start||"", photos: d.photos||null, imgBase: CONFIG.TEMPLATE_BASE + "img/" };
   const s = "<script>window.__FG="+JSON.stringify(F).replace(/</g,"\\u003c")+";<\/script>";
   return raw.replace(/<script>\s*const D = /, m => s + m);
 }
@@ -1483,11 +1483,26 @@ async function aiRewrite(d, raw, instruction){
   await Promise.all(res.map(async (r,i)=>{ if(r.status!=="fulfilled" || !r.value || !r.value.texts || !Object.keys(r.value.texts).length){ try{ res[i] = {status:"fulfilled", value: await call(parts[i])}; }catch(e){} } }));
   const out = {}; let color = "";
   res.forEach(r=>{ if(r.status!=="fulfilled" || !r.value) return; const j=r.value; if(j.color && !color) color=j.color;
-    if(j.texts) Object.keys(j.texts).forEach(k=>{ const v=j.texts[k]; const sl=slots[+k]; if(typeof v==="string" && v.trim() && sl && v.trim()!==String(sl[2]).trim()) out[isEng ? P.slots[+k][3] : k]=v.trim().slice(0,320); }); });
+    if(j.texts) Object.keys(j.texts).forEach(k=>{ const v=j.texts[k]; const sl=slots[+k]; if(typeof v==="string" && v.trim() && sl && v.trim()!==String(sl[2]).trim() && !/^(h[1-6]|p|li|a|lead|button|img|emoji|span|div|label|title|text)$/i.test(v.trim())) out[isEng ? P.slots[+k][3] : k]=v.trim().slice(0,320); }); });
   if(!Object.keys(out).length && res.every(r=>r.status!=="fulfilled")) throw new Error("rewrite failed");
   return { texts: out, color };
 }
 
+async function enginePhotos(d){
+  if(!CONFIG.API_URL || !CONFIG.PHOTOS || d.native || !(TPL[d.template]||{}).engine) return null;
+  const niche = (d.niche || d.businessName || "").replace(/[^a-z0-9 &'-]/gi," ").trim().toLowerCase();
+  if(!niche) return null;
+  const sv = (d.services||[]).map(x=>String(x).toLowerCase());
+  const extra = ["interior","customers","close up","people enjoying","equipment","group"];
+  const q = [["hero", niche], ["about", niche+" "+extra[0]]].concat([0,1,2,3].map(i=>["g"+i, sv[i] ? niche+" "+sv[i] : niche+" "+extra[i+1]]));
+  const ctrl = new AbortController(); const tm = setTimeout(()=>ctrl.abort(), 9000);
+  try{
+    const r = await fetch(CONFIG.API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal, body: JSON.stringify({ mode:"images", queries: q.map(([k,v])=>[k,v,"wide"]) }) });
+    if(!r.ok) return null; const j = await r.json(); const m = j.images||{};
+    if(!Object.keys(m).length) return null;
+    return { hero: m.hero||"", about: m.about||m.g0||"", g: [m.g0||"", m.g1||"", m.g2||"", m.g3||""] };
+  } catch(e){ return null; } finally { clearTimeout(tm); }
+}
 async function aiImages(d){
   if(!CONFIG.API_URL || !CONFIG.PHOTOS || !d.texts || d.native) return null;
   const P = PREP[d.template]; if(!P) return null;
@@ -1616,9 +1631,11 @@ async function startBuild(prompt, title){
   if(tr instanceof Error){ doneStep(s2,["Offline"]); botMsg("I couldn't load the design library right now. Please check your connection and try again."); setBusy(false); return; }
   await sleep(500); doneStep(s2,[T.label+" template"]);
   const s3=addStep(box, ai ? "Rewriting every section for your business" : "Personalising your page", ai ? "Headlines, sections, buttons, colours" : "Your name, location and details");
+  const photoP = enginePhotos(d).catch(()=>null);
   if(ai){
     try{ const rw = await aiRewrite(d, tr); if(Object.keys(rw.texts).length>3){ d.texts = rw.texts; if(rw.color && colourOK(d.template, rw.color)) d.color = rw.color; } }catch(e){}
   } else await sleep(900);
+  const ph = await Promise.race([photoP, sleep(4000).then(()=>null)]); if(ph) d.photos = ph;
   const nT = d.texts ? Object.keys(d.texts).length : 0;
   doneStep(s3, nT ? [nT+" sections rewritten"].concat(d.color?["Brand colour "+d.color]:[]) : (d.h1?["“"+(d.h1.length>34?d.h1.slice(0,34)+"…":d.h1)+"”"]:[]).concat(["Brand: "+d.businessName]));
   const s4=addStep(box,"Building your pages","Landing page → Checkout → Thank you");

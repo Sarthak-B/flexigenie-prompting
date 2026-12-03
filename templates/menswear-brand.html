@@ -663,7 +663,7 @@ function toast(t){const el=$("#toast");el.textContent=t;el.classList.add("on");c
 const STYLE = D.style || "editorial";
 document.body.classList.add("st-"+STYLE);
 const IMGB = ((window.__FG && window.__FG.imgBase) || "img/") + "menswear-brand/";
-const PH = {hero:IMGB+"hero.webp", about:IMGB+"about.webp", g:[IMGB+"g1.webp",IMGB+"g2.webp",IMGB+"g3.webp",IMGB+"g4.webp"]};
+const PH = (function(P){ const o=(window.__FG&&window.__FG.photos)||{}; if(o.hero) P.hero=o.hero; if(o.about) P.about=o.about; if(o.g) o.g.forEach((u,i)=>{ if(u) P.g[i]=u; }); return P; })({hero:IMGB+"hero.webp", about:IMGB+"about.webp", g:[IMGB+"g1.webp",IMGB+"g2.webp",IMGB+"g3.webp",IMGB+"g4.webp"]});
 const pimg = i => [PH.g[0],PH.g[1],PH.g[2],PH.g[3],PH.about,PH.hero][i%6];
 const img = (src, cls="", extra="") => `<div class="ph ${cls}" ${extra}><img src="${src}" alt="" loading="lazy" onerror="this.style.opacity=0"></div>`;
 const words = (html, i0=0) => { let i=i0; return html.split(/(<em>.*?<\/em>)/).map(part=>{ const em=/^<em>/.test(part); const t=part.replace(/<\/?em>/g,""); const ws=t.split(/(\s+)/).map(w=>/^\s+$/.test(w)||!w?w:`<span class="w"><span style="--i:${i++}">${w}</span></span>`).join(""); return em?`<em>${ws}</em>`:ws; }).join(""); };
