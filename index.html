@@ -1226,7 +1226,7 @@ function engineSlots(raw){
       if(/^(emoji|mark)$/.test(key) || (o.length<=4 && /\p{Extended_Pictographic}/u.test(o))){ out.push([out.length, "emoji", o, path]); return; }
       if(o.length>=3 && /[a-z]/i.test(o) && !ENGINE_SKIP.test(key) && !/^#|^https?:/.test(o)) out.push([out.length, tagFor(path), o.slice(0,200), path]); return; }
     if(Array.isArray(o)){ o.forEach((x,i)=>walk(x, path+"."+i, key)); return; }
-    if(o && typeof o==="object") for(const k in o){ if(path==="" && /^(contact|labels|extraField)$/.test(k)) continue; if(ENGINE_SKIP.test(k)) continue; walk(o[k], path?path+"."+k:k, k); }
+    if(o && typeof o==="object") for(const k in o){ if(path==="" && /^(contact|extraField)$/.test(k)) continue; if(ENGINE_SKIP.test(k)) continue; walk(o[k], path?path+"."+k:k, k); }
   })(D, "", "");
   return out;
 }
@@ -1443,6 +1443,7 @@ function mergeAI(d, a, said){
   if(Array.isArray(a.services)){ const s=a.services.map(x=>str(x,40)).filter(Boolean).slice(0,4); out.services = s.length ? s : null; }
   if(!str(a.businessName,48) && !out.businessName) out.businessName = sampleName(out.template, out.city);
   const col = str(a.color,7); if(/^#[0-9a-f]{6}$/i.test(col)) out.color = col;
+  if(Array.isArray(a.photos) && a.photos.length) out.photoQ = a.photos.map(x=>str(x,60)).filter(Boolean).slice(0,6);
   const T = TPL[out.template];
   if(Array.isArray(a.items) && a.items.length){
     const fb = out.kind==="event" ? "Free" : (T.kind==="service" ? "Price on visit" : T.items[0][1]);
@@ -1490,11 +1491,13 @@ async function aiRewrite(d, raw, instruction){
 
 async function enginePhotos(d){
   if(!CONFIG.API_URL || !CONFIG.PHOTOS || d.native || !(TPL[d.template]||{}).engine) return null;
+  const pq = Array.isArray(d.photoQ) ? d.photoQ.filter(x=>typeof x==="string" && x.trim()).slice(0,6) : [];
   const niche = (d.niche || d.businessName || "").replace(/[^a-z0-9 &'-]/gi," ").trim().toLowerCase();
   if(!niche) return null;
   const sv = (d.services||[]).map(x=>String(x).toLowerCase());
   const extra = ["interior","customers","close up","people enjoying","equipment","group"];
-  const q = [["hero", niche], ["about", niche+" "+extra[0]]].concat([0,1,2,3].map(i=>["g"+i, sv[i] ? niche+" "+sv[i] : niche+" "+extra[i+1]]));
+  let q = [["hero", niche], ["about", niche+" "+extra[0]]].concat([0,1,2,3].map(i=>["g"+i, sv[i] ? niche+" "+sv[i] : niche+" "+extra[i+1]]));
+  if(pq.length>=3) q = q.map(([k,v],i)=>[k, pq[i] || v]);
   const ctrl = new AbortController(); const tm = setTimeout(()=>ctrl.abort(), 9000);
   try{
     const r = await fetch(CONFIG.API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal, body: JSON.stringify({ mode:"images", queries: q.map(([k,v])=>[k,v,"wide"]) }) });

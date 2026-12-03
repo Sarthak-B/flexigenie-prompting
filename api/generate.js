@@ -114,6 +114,7 @@ Never pick a template just because one word matches — pick what a real website
 
 Return:
 {
+ "photos": ["6 different 2-5 word stock-photo searches for this exact business, in this order: 1 hero scene, 2 the place/team, 3-6 its main services or products (e.g. for a gaming parlour: 'people playing video games', 'gaming lounge neon', 'playstation controller', 'pc gaming setup', 'virtual reality headset', 'esports tournament')"],
  "niche": "the exact niche in 1-4 words, e.g. 'Assistant professor', 'Pandit & puja services', 'Professional footballer'",
  "intent": "new" or "edit",   // only matters when a current site is given: "new" if the request describes a DIFFERENT business/website, "edit" if it changes the current one
  "template": "key from the list",
