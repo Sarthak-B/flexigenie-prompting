@@ -946,10 +946,27 @@ function kwHit(t, w){
   const re = w.trim().length>=6 ? new RegExp("(^|[^a-z])"+e) : new RegExp("(^|[^a-z])"+e+"(?![a-z])");
   return re.test(t);
 }
+/* niches we don't have a dedicated site for: use the closest-looking complete site, rewritten + re-photographed */
+const ADAPT_MAP = [
+  {k:["gaming parlour","gaming parlor","gaming zone","gaming cafe","gaming café","gaming lounge","gaming center","gaming centre","game zone","game parlour","arcade","esports","e-sports","lan party","ps5","playstation","xbox","vr gaming","vr zone","gaming","bowling alley","trampoline park","escape room","fun zone","snooker","pool parlour","laser tag","go karting","go-karting","paintball"], not:/keyboard|mouse|headset|controller|laptop|monitor|accessor|chair|gear|pc build/, t:"dance-studio", adapt:true},
+  {k:["ice cream parlour","ice cream parlor","ice cream","gelato","juice bar","shake shop","dessert parlour"], t:"cafe", adapt:true},
+  {k:["library","reading room","study centre","study center","self study"], t:"coworking-space", adapt:true},
+  {k:["gym","fitness centre","fitness center","health club"], t:"fitness-coaching", adapt:false}
+];
+/* words like "parlour" or "café" only mean beauty/coffee when nothing else names the business ("gaming parlour" is not a beauty parlour) */
+const AMBIG = { parlour:["beauty","ladies","unisex","hair","bridal","makeup","herbal"], parlor:["beauty","ladies","unisex","hair","bridal","makeup","herbal"], salon:["beauty","ladies","unisex","hair","bridal","makeup","family","men's","mens","women's","womens"], cafe:["coffee","rooftop","garden","family","book","brunch","tea","chai"], "café":["coffee","rooftop","garden","family","book","brunch","tea","chai"] };
+const FILLER = /^(my|a|an|the|our|new|small|local|best|premium|luxury|top|for|of|own)$/;
+function stripAmbiguous(t){
+  const named = m => [].concat(ADAPT_MAP, ENGINE_MAP).some(n=>n.k.includes(m.trim()));
+  return t.replace(/([a-z'’-]+)\s+(parlour|parlor|salon|cafe|café)\b/g, (m, w, amb)=> (FILLER.test(w) || (AMBIG[amb]||[]).includes(w) || named(m)) ? m : w);
+}
 function pickTemplate(p){
   // the brand name ("called String Strum Academy") says nothing about the niche
-  const t = " "+p.toLowerCase().replace(/\b(called|named|name is|brand)\s+["“']?[^,.;!?"”']+/g," ")+" ";
+  const t = stripAmbiguous(" "+p.toLowerCase().replace(/\b(called|named|name is|brand)\s+["“']?[^,.;!?"”']+/g," ")+" ");
   let best=null, score=0;
+  ADAPT_MAP.forEach((n,i)=>{ if(n.not && n.not.test(t)) return; let s=0; n.k.forEach(w=>{ if(kwHit(t,w)) s += w.length>5?2:1; }); if(s>score){score=s;best=n;} });
+  if(best && TPL[best.t]) return {...best, score: score+6};
+  best=null; score=0;
   ENGINE_MAP.forEach((n,i)=>{ let s=0; n.k.forEach(w=>{ if(kwHit(t,w)) s += w.length>5?2:1; }); s += 0.5 - i*0.001; if(s>0.5 && s>score){score=s;best=n;} });
   if(best) return {...best, score: score+5};   // a named niche we have a full site for always wins over generic words like "classes"
   NICHE_MAP.forEach((n,i)=>{ if(n.weak) return; let s=0; n.k.forEach(w=>{ if(kwHit(t,w)) s += w.length>5?2:1; }); s -= i*0.001; if(s>score){score=s;best=n;} });
@@ -991,7 +1008,7 @@ function planSite(prompt, prev){
   let base = prev ? {...prev} : null;
   if(!base){
     const n0 = pickTemplate(prompt); const n = {...n0, t: preferEngine(n0.t, prompt)}; if(n.t!==n0.t){ delete n.h1; delete n.lead; delete n.pairs; n.kind=TPL[n.t].kind; }
-    base = { template:n.t, h1:n.h1||"", leadBase:n.lead||"", services:null, kind:n.kind||TPL[n.t].kind, extraPairs:n.pairs||[], kw: n.score>0, native: n.score>0 && !n.h1 };
+    base = { template:n.t, h1:n.h1||"", leadBase:n.lead||"", services:null, kind:n.kind||TPL[n.t].kind, extraPairs:n.pairs||[], kw: n.score>0, native: n.score>0 && !n.h1 && !n.adapt };
   }
   const T = TPL[base.template];
   const d = Object.assign({}, base);
