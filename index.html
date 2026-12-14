@@ -445,8 +445,11 @@ const CITIES = ["Mumbai","Delhi","New Delhi","Bengaluru","Bangalore","Hyderabad"
    STATE
    ========================================================= */
 const S = { mode:"site", builds:0, sites:[], current:null, page:0, busy:false };
-try{ const raw = localStorage.getItem("ff1l_genie_v2"); if(raw){ const o = JSON.parse(raw); S.builds = o.builds||0; S.sites = Array.isArray(o.sites)?o.sites.slice(0,40):[]; } }catch(e){}
-function save(){ try{ localStorage.setItem("ff1l_genie_v2", JSON.stringify({builds:S.builds, sites:S.sites})); }catch(e){} }
+try{ const raw = localStorage.getItem("ff1l_genie_v2"); if(raw){ const o = JSON.parse(raw); S.builds = o.builds||0; } }catch(e){}
+/* chat history is kept only for the current visit — never saved, old saved history wiped */
+S.sites = [];
+function save(){ try{ localStorage.setItem("ff1l_genie_v2", JSON.stringify({builds:S.builds})); }catch(e){} }
+save();
 
 const $ = s => document.querySelector(s);
 const $$ = s => Array.from(document.querySelectorAll(s));
@@ -1522,15 +1525,7 @@ async function aiImages(d){
 /* =========================================================
    CHAT LIST (copied from the real Flexi Genie sidebar)
    ========================================================= */
-const SAMPLE_CHATS = [
-  {t:"Renewal numbers for this month", ago:"12 days ago", lock:true},
-  {t:"Sales page for UPSC aspirant product", ago:"26 days ago", p:"Sales page for UPSC aspirant product — an online course called UPSC Edge"},
-  {t:"CAPI connection with pixel sharing", ago:"1 month ago", lock:true},
-  {t:"Sales page for 90-day fat loss program", ago:"1 month ago", p:"Sales page for a 90-day fat loss program by a fitness coach, called Fit in 90"},
-  {t:"Chess training academy landing page", ago:"1 month ago", p:"Chess training academy landing page, academy called Checkmate Academy"},
-  {t:"Wedding photography booking funnel", ago:"1 month ago", p:"Wedding photography booking funnel for a studio called Forever Frames"},
-  {t:"Pune brokerage real estate lead", ago:"1 month ago", p:"Real estate brokerage lead page in Pune called Pune Homes Realty"}
-];
+const SAMPLE_CHATS = [];
 const FUNNEL_RE = /\b(funnel|webinar|masterclass|workshop|sales page|launch|challenge|opt-?in|lead magnet|booking funnel)\b/i;
 
 function renderChats(){
@@ -1544,11 +1539,14 @@ function renderChats(){
   const ic = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M8 12h.01M12 12h.01M16 12h.01" stroke-width="2.4"/></svg>';
   if(mineF.length) html += `<div class="side-l">TODAY</div>` + mineF.map(c=>`<button class="chat ${S.current&&S.current._id===c.site?"on":""}" data-site="${c.site}">${ic}<span>${esc(c.t)}</span></button>`).join("");
   if(restF.length) html += `<div class="side-l">EARLIER</div>` + restF.map(c=>`<button class="chat" data-sample="${esc(c.t)}">${ic}<span>${esc(c.t)}</span></button>`).join("");
-  if(!f.length) html = `<div class="side-l">NO CHATS FOUND</div>`;
+  if(!f.length && q) html = `<div class="side-l">NO CHATS FOUND</div>`;
   $("#chats").innerHTML = html;
+  if($("#pickList")) renderPick();
 }
 function renderPick(){
-  $("#pickList").innerHTML = SAMPLE_CHATS.slice(0,3).map(c=>`<button class="prow" data-sample="${esc(c.t)}"><div><b>${esc(c.t)}</b><span>${esc(c.ago)}</span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l7 7-7 7"/><path d="M21 12H9a6 6 0 00-6 6"/></svg></button>`).join("");
+  const mine = S.sites.filter(s=>s.data&&TPL[s.data.template]).slice(0,3);
+  const box = $(".pick"); if(box) box.style.display = mine.length ? "" : "none";
+  $("#pickList").innerHTML = mine.map(c=>`<button class="prow" data-site="${c.id}"><div><b>${esc(c.title||c.data.businessName)}</b><span>This visit</span></div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M14 5l7 7-7 7"/><path d="M21 12H9a6 6 0 00-6 6"/></svg></button>`).join("");
 }
 function renderCredits(){
   $$(".credTxt").forEach(e=>e.textContent = "Unlimited builds");
