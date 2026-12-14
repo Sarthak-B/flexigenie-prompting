@@ -956,9 +956,9 @@ function kwHit(t, w){
 }
 /* niches we don't have a dedicated site for: use the closest-looking complete site, rewritten + re-photographed */
 const ADAPT_MAP = [
-  {k:["gaming parlour","gaming parlor","gaming zone","gaming cafe","gaming café","gaming lounge","gaming center","gaming centre","game zone","game parlour","arcade","esports","e-sports","lan party","ps5","playstation","xbox","vr gaming","vr zone","gaming","bowling alley","trampoline park","escape room","fun zone","snooker","pool parlour","laser tag","go karting","go-karting","paintball"], not:/keyboard|mouse|headset|controller|laptop|monitor|accessor|chair|gear|pc build/, t:"dance-studio", adapt:true},
-  {k:["ice cream parlour","ice cream parlor","ice cream","gelato","juice bar","shake shop","dessert parlour"], t:"cafe", adapt:true},
-  {k:["library","reading room","study centre","study center","self study"], t:"coworking-space", adapt:true},
+  {photos:["gaming setup rgb","esports gamers","video game controller","virtual reality headset","gaming pc rgb","esports arena"], pk:["gaming","game zone","game parlour","arcade","esports","e-sports","lan party","ps5","playstation","xbox","vr zone"], k:["gaming parlour","gaming parlor","gaming zone","gaming cafe","gaming café","gaming lounge","gaming center","gaming centre","game zone","game parlour","arcade","esports","e-sports","lan party","ps5","playstation","xbox","vr gaming","vr zone","gaming","bowling alley","trampoline park","escape room","fun zone","snooker","pool parlour","laser tag","go karting","go-karting","paintball"], not:/keyboard|mouse|headset|controller|laptop|monitor|accessor|chair|gear|pc build/, t:"dance-studio", adapt:true},
+  {photos:["ice cream shop","gelato display","ice cream scoops","ice cream cone","milkshake","sundae dessert"], k:["ice cream parlour","ice cream parlor","ice cream","gelato","juice bar","shake shop","dessert parlour"], t:"cafe", adapt:true},
+  {photos:["library reading room","students studying library","library bookshelves","study desk","reading books","books stack"], k:["library","reading room","study centre","study center","self study"], t:"coworking-space", adapt:true},
   {k:["gym","fitness centre","fitness center","health club"], t:"fitness-coaching", adapt:false}
 ];
 /* words like "parlour" or "café" only mean beauty/coffee when nothing else names the business ("gaming parlour" is not a beauty parlour) */
@@ -1506,6 +1506,10 @@ async function enginePhotos(d){
   const extra = ["interior","customers","close up","people enjoying","equipment","group"];
   let q = [["hero", niche], ["about", niche+" "+extra[0]]].concat([0,1,2,3].map(i=>["g"+i, sv[i] ? niche+" "+sv[i] : niche+" "+extra[i+1]]));
   if(pq.length>=3) q = q.map(([k,v],i)=>[k, pq[i] || v]);
+  /* niches we adapt from another design get hand-checked photo searches (AI phrasing like "gaming cafe hero scene" returns plain cafés) */
+  const last = String(d.prompt||"").split(" | ").pop().toLowerCase();
+  const ad = ADAPT_MAP.find(n=>n.photos && !(n.not && n.not.test(last)) && (n.pk||n.k).some(w=>kwHit(last,w)));
+  if(ad) q = q.map(([k],i)=>[k, ad.photos[i]]);
   const ctrl = new AbortController(); const tm = setTimeout(()=>ctrl.abort(), 9000);
   try{
     const r = await fetch(CONFIG.API_URL, { method:"POST", headers:{"Content-Type":"application/json"}, signal:ctrl.signal, body: JSON.stringify({ mode:"images", queries: q.map(([k,v])=>[k,v,"wide"]) }) });
@@ -1641,7 +1645,7 @@ async function startBuild(prompt, title){
   if(ai){
     try{ const rw = await aiRewrite(d, tr); if(Object.keys(rw.texts).length>3){ d.texts = rw.texts; if(rw.color && colourOK(d.template, rw.color)) d.color = rw.color; } }catch(e){}
   } else await sleep(900);
-  const ph = await Promise.race([photoP, sleep(4000).then(()=>null)]); if(ph) d.photos = ph;
+  const ph = await Promise.race([photoP, sleep(7000).then(()=>null)]); if(ph) d.photos = ph;
   const nT = d.texts ? Object.keys(d.texts).length : 0;
   doneStep(s3, nT ? [nT+" sections rewritten"].concat(d.color?["Brand colour "+d.color]:[]) : (d.h1?["“"+(d.h1.length>34?d.h1.slice(0,34)+"…":d.h1)+"”"]:[]).concat(["Brand: "+d.businessName]));
   const s4=addStep(box,"Building your pages","Landing page → Checkout → Thank you");
@@ -1730,7 +1734,7 @@ async function applyEdit(text){
       if(rw.color && colourOK(d.template, rw.color) && (redesign || /colou?r|theme|brand|dark|light|bright/i.test(text))) d.color = rw.color;
     }catch(e){}
   }
-  if(photoP){ const ph = await Promise.race([photoP, sleep(5000).then(()=>null)]); if(ph) d.photos = ph; }
+  if(photoP){ const ph = await Promise.race([photoP, sleep(7000).then(()=>null)]); if(ph) d.photos = ph; }
   // a new headline from the AI plan must show even when the page copy was rewritten earlier
   if(!redesign && TPL[d.template].engine && d.texts && d.h1 && d.h1!==prev.h1 && /headline|title|heading/i.test(text) && !(nChanged && d.texts["hero.title"]!==(prev.texts||{})["hero.title"])){ d.texts={...d.texts, "hero.title": d.h1}; nChanged=nChanged||1; }
   if(d.texts && prev.businessName && d.businessName!==prev.businessName){ const re=new RegExp(prev.businessName.replace(/[.*+?^${}()|[\]\\]/g,"\\$&"),"g"); Object.keys(d.texts).forEach(k=>{ d.texts[k]=String(d.texts[k]).replace(re,d.businessName); }); }
